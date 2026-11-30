@@ -1,10 +1,5 @@
-import { createBrowserRouter, RouterProvider } from "react-router";
-import router from "./app/router";
-
-function App() {
-  const appRouter = createBrowserRouter(router);
-
-  return <RouterProvider router={appRouter} />;
+import { RouterProvider } from "react-router";
+import { router } from "@/app/router";
+export default function App() {
+  return <RouterProvider router={router} />;
 }
-
-export default App;

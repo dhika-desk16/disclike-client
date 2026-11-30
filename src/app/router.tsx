@@ -1,8 +1,21 @@
-import DashboardPage from "@/pages/home/DashboardPage";
+import { createBrowserRouter } from "react-router";
 
-export default [
+import DashboardLayout from "@/layouts/DashboardLayout";
+import CommunityTextChannelPage from "@/pages/community/CommunityTextChannelPage";
+import DashboardPage from "@/pages/dashboard/DashboardPage";
+
+export const router = createBrowserRouter([
   {
-    path: "/",
-    Component: DashboardPage,
+    element: <DashboardLayout />,
+    children: [
+      {
+        path: "/",
+        Component: DashboardPage,
+      },
+      {
+        path: "/community",
+        Component: CommunityTextChannelPage,
+      }
+    ],
   },
-];
+]);
