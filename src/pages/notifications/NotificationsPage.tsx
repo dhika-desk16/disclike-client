@@ -10,11 +10,9 @@ type AppNotification = {
   time: string;
   category: Category;
   read: boolean;
-  to: string; // sumber aktivitas
+  to: string; 
 };
 
-// Data dummy, ganti dengan data dari API
-// TODO: sesuaikan rute "to" untuk notifikasi komunitas dan reaksi
 const initialNotifications: AppNotification[] = [
   { id: "1", initial: "A", text: "Andi mengirim permintaan pertemanan", time: "5 mnt lalu", category: "friend", read: false, to: "/friends?tab=pending" },
   { id: "2", initial: "C", text: "Citra membalas msg Anda di #general", time: "20 mnt lalu", category: "community", read: false, to: "/" },
@@ -111,7 +109,6 @@ export default function NotificationsPage() {
           <p className="text-xs text-muted-foreground">Tidak ada notifikasi.</p>
         )}
 
-        {/* TODO: tampilkan hanya jika preferensi notifikasi nonaktif */}
         <div className="w-full border border-dashed p-2 text-center text-[10px] italic text-muted-foreground">
           Preferensi notifikasi dinonaktifkan: notifikasi tidak dikirim
         </div>

@@ -1,8 +1,19 @@
 import axios, {
     AxiosError,
     type AxiosResponse,
+    type InternalAxiosRequestConfig,
 } from 'axios';
 
+import { useAuthStore } from '@/features/auth/auth.store';
+
+import type { AuthSession } from '@/features/auth/auth.types';
+
+
+declare module 'axios' {
+    interface InternalAxiosRequestConfig<D = any> {
+        _retry?: boolean;
+    }
+}
 
 export interface ApiSuccessResponse<T> {
     success: true;
@@ -12,7 +23,6 @@ export interface ApiSuccessResponse<T> {
     timestamp: string;
     path: string;
 }
-
 
 export interface ApiErrorDetail {
     message: string;
@@ -81,3 +91,98 @@ export function getApiErrorMessage(
 
     return response.message || fallback;
 }
+
+
+const AUTH_ENDPOINTS_WITHOUT_RETRY = [
+    '/auth/login',
+    '/auth/register',
+    '/auth/refresh',
+    '/auth/logout',
+    '/auth/verify-email',
+    '/auth/resend-verification',
+];
+
+
+function isExcludedAuthEndpoint(url: string | undefined): boolean {
+    if (!url) {
+        return false;
+    }
+
+    return AUTH_ENDPOINTS_WITHOUT_RETRY.some((endpoint) =>
+        url.endsWith(endpoint),
+    );
+}
+
+
+let refreshPromise: Promise<string> | null = null;
+
+
+async function refreshAccessToken(): Promise<string> {
+    const response = await api.post<ApiSuccessResponse<AuthSession>>(
+        '/auth/refresh',
+    );
+
+    const session = getApiData(response);
+
+    useAuthStore.getState().setSession(session);
+
+    return session.accessToken;
+}
+
+
+api.interceptors.request.use(
+    (config: InternalAxiosRequestConfig) => {
+        const accessToken = useAuthStore.getState().accessToken;
+
+        if (accessToken) {
+            config.headers.Authorization = `Bearer ${accessToken}`;
+        }
+
+        return config;
+    },
+);
+
+
+api.interceptors.response.use(
+    (response) => response,
+    async (error: unknown) => {
+        if (!axios.isAxiosError(error)) {
+            return Promise.reject(error);
+        }
+
+        const originalRequest = error.config;
+
+        if (
+            !originalRequest ||
+            error.response?.status !== 401 ||
+            originalRequest._retry ||
+            isExcludedAuthEndpoint(originalRequest.url)
+        ) {
+            return Promise.reject(error);
+        }
+
+        originalRequest._retry = true;
+
+        try {
+
+            if (!refreshPromise) {
+                refreshPromise = refreshAccessToken().finally(() => {
+                    refreshPromise = null;
+                });
+            }
+
+            const newAccessToken = await refreshPromise;
+
+
+            originalRequest.headers.Authorization =
+                `Bearer ${newAccessToken}`;
+
+            return api(originalRequest);
+        } catch (refreshError) {
+
+            useAuthStore.getState().clearSession();
+
+            return Promise.reject(refreshError);
+        }
+    },
+);

@@ -4,12 +4,11 @@ import { Link, useSearchParams } from "react-router";
 type Status = "online" | "idle" | "dnd" | "offline";
 
 type Friend = {
-  id: string; // sama dengan id percakapan DM
+  id: string; 
   name: string;
   status: Status;
 };
 
-// Data dummy, ganti dengan data dari API
 const friends: Friend[] = [
   { id: "1", name: "Andi", status: "online" },
   { id: "3", name: "Budi", status: "idle" },
@@ -104,7 +103,6 @@ export default function FriendsPage() {
           ))}
         </nav>
 
-        {/* Form tambah teman ada di tab Pending */}
         <Link
           to="/friends?tab=pending"
           className="ml-auto rounded bg-foreground px-8 py-1 text-xs font-semibold text-background hover:opacity-90"
