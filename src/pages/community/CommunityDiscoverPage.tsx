@@ -100,7 +100,7 @@ export default function CommunityDiscoverPage() {
     const isError = isPublicError || isJoinedError;
 
     return (
-        <main className="min-w-0 flex-1 overflow-y-auto bg-[#313338] text-[#dbdee1] [scrollbar-color:#1a1b1e_#2b2d31] [scrollbar-width:thin]">
+        <main className="min-w-0 flex-1 overflow-y-auto bg-[#18191c] text-[#dbdee1] [scrollbar-color:#1a1b1e_#2b2d31] [scrollbar-width:thin]">
             <div className="mx-auto max-w-5xl space-y-5 p-4 lg:p-6">
 
                 <header className="overflow-hidden rounded-lg bg-[#5865f2] px-6 py-8">
@@ -108,7 +108,7 @@ export default function CommunityDiscoverPage() {
                         to="/"
                         className="text-xs font-medium text-white/80 hover:text-white hover:underline"
                     >
-                        ← Kembali ke Dashboard
+                        Kembali ke Dashboard
                     </Link>
 
                     <h1 className="mt-2 text-3xl font-extrabold text-white">
@@ -126,7 +126,7 @@ export default function CommunityDiscoverPage() {
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
                             placeholder="Cari nama atau deskripsi komunitas..."
-                            className="h-11 w-full rounded-md bg-[#1e1f22] pl-4 pr-10 text-[15px] text-[#dbdee1] outline-none placeholder:text-[#949ba4] [&::-webkit-search-cancel-button]:hidden"
+                            className="h-11 w-full rounded-md bg-[#101113] pl-4 pr-10 text-[15px] text-[#dbdee1] outline-none placeholder:text-[#949ba4] [&::-webkit-search-cancel-button]:hidden"
                         />
                         <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#949ba4]">
                             <SearchIcon />
@@ -168,7 +168,7 @@ export default function CommunityDiscoverPage() {
                                     value={name}
                                     onChange={(event) => setName(event.target.value)}
                                     placeholder="Contoh: Developer Indonesia"
-                                    className="h-10 w-full rounded bg-[#1e1f22] px-3 text-sm text-white outline-none focus:ring-2 focus:ring-[#5865f2]"
+                                    className="h-10 w-full rounded bg-[#101113] px-3 text-sm text-white outline-none focus:ring-2 focus:ring-[#5865f2]"
                                 />
                             </div>
 
@@ -183,7 +183,7 @@ export default function CommunityDiscoverPage() {
                                     value={description}
                                     onChange={(event) => setDescription(event.target.value)}
                                     placeholder="Jelaskan tujuan komunitas..."
-                                    className="w-full resize-y rounded bg-[#1e1f22] px-3 py-2 text-sm text-white outline-none focus:ring-2 focus:ring-[#5865f2]"
+                                    className="w-full resize-y rounded bg-[#101113] px-3 py-2 text-sm text-white outline-none focus:ring-2 focus:ring-[#5865f2]"
                                 />
                             </div>
 
@@ -195,7 +195,7 @@ export default function CommunityDiscoverPage() {
                                     id="community-visibility"
                                     value={visibility}
                                     onChange={(event) => setVisibility(event.target.value as 'public' | 'private')}
-                                    className="h-10 w-full rounded bg-[#1e1f22] px-3 text-sm text-white outline-none focus:ring-2 focus:ring-[#5865f2]"
+                                    className="h-10 w-full rounded bg-[#101113] px-3 text-sm text-white outline-none focus:ring-2 focus:ring-[#5865f2]"
                                 >
                                     <option value="public">Publik</option>
                                     <option value="private">Privat</option>
@@ -294,7 +294,7 @@ export default function CommunityDiscoverPage() {
                                         />
 
                                         <div className="flex flex-1 flex-col px-4 pb-4">
-                                            <div className="-mt-8 flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-4 border-[#2b2d31] bg-[#313338] text-xl font-semibold text-white">
+                                            <div className="-mt-8 flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-4 border-[#2b2d31] bg-[#18191c] text-xl font-semibold text-white">
                                                 {community.iconUrl ? (
                                                     <img
                                                         src={community.iconUrl}

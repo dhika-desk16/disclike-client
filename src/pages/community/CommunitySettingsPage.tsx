@@ -21,7 +21,7 @@ const labelClass =
   'text-xs font-bold uppercase tracking-wide text-[#b5bac1]';
 
 const fieldClass =
-  'w-full rounded bg-[#1e1f22] px-3 py-2.5 text-[15px] text-[#dbdee1] outline-none transition placeholder:text-[#6d6f78] focus:ring-2 focus:ring-[#5865f2] disabled:cursor-not-allowed disabled:opacity-50';
+  'w-full rounded bg-[#101113] px-3 py-2.5 text-[15px] text-[#dbdee1] outline-none transition placeholder:text-[#6d6f78] focus:ring-2 focus:ring-[#5865f2] disabled:cursor-not-allowed disabled:opacity-50';
 
 
 export default function CommunitySettingsPage() {
@@ -132,7 +132,7 @@ export default function CommunitySettingsPage() {
   const isPending = updateMutation.isPending;
 
   return (
-    <div className="h-full overflow-y-auto bg-[#313338] text-[#dbdee1] [scrollbar-color:#1a1b1e_#2b2d31] [scrollbar-width:thin]">
+    <div className="h-full overflow-y-auto bg-[#18191c] text-[#dbdee1] [scrollbar-color:#1a1b1e_#2b2d31] [scrollbar-width:thin]">
       <div className="max-w-2xl space-y-6 p-4 pt-16 lg:p-10 lg:pt-10">
         <div>
           <h1 className="text-xl font-bold text-white">Overview Komunitas</h1>
@@ -239,7 +239,10 @@ export default function CommunitySettingsPage() {
           </h2>
 
           <p className="text-sm text-[#b5bac1]">
-            Penghapusan komunitas belum tersedia.
+            Penghapusan komunitas bersifat permanen. Seluruh channel,
+            pesan, anggota, dan data terkait akan ikut dihapus.
+            Pemilik komunitas dapat menggunakan tombol Delete Community
+            pada sidebar.
           </p>
         </section>
       </div>

@@ -11,7 +11,6 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
         : 'text-[#949ba4] hover:bg-[#35373c] hover:text-[#dbdee1]'
     }`;
 
-/* ---------- ikon kecil ---------- */
 function HashIcon() {
     return (
         <svg
@@ -132,7 +131,7 @@ export default function CommunityLayout() {
 
     if (isCommunityLoading) {
         return (
-            <div className="flex min-w-0 flex-1 items-center justify-center bg-[#313338]">
+            <div className="flex min-w-0 flex-1 items-center justify-center bg-[#18191c]">
                 <p className="text-sm text-[#949ba4]">
                     Memuat komunitas...
                 </p>
@@ -142,7 +141,7 @@ export default function CommunityLayout() {
 
     if (isCommunityError || !community) {
         return (
-            <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-3 bg-[#313338]">
+            <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-3 bg-[#18191c]">
                 <p className="text-sm text-[#f23f43]">
                     Gagal memuat komunitas.
                 </p>
@@ -167,7 +166,7 @@ export default function CommunityLayout() {
 
     return (
         <>
-            <aside className="hidden w-52 shrink-0 flex-col bg-[#2b2d31] md:flex lg:w-60">
+            <aside className="hidden w-52 shrink-0 flex-col bg-[#101113] md:flex lg:w-60">
                 <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#1f2023] px-3 shadow-sm">
                     <div className="flex min-w-0 items-center gap-2">
                         {community.iconUrl ? (
@@ -332,7 +331,7 @@ export default function CommunityLayout() {
                 </div>
             </aside>
 
-            <div className="min-w-0 flex-1 overflow-hidden bg-[#313338]">
+            <div className="min-w-0 flex-1 overflow-hidden bg-[#18191c]">
                 <Outlet />
             </div>
         </>

@@ -103,3 +103,119 @@ export interface CreateCommunityChannelResponse {
     message: string;
     channel: CommunityChannel;
 }
+
+export interface CreateInvitationRequest {
+    maxUses: number;
+    requiresApproval: boolean;
+}
+
+export interface CommunityInvitation {
+    id: string;
+    communityId: string;
+    code: string;
+    maxUses: number | null;
+    useCount: number;
+    expiresAt: string | null;
+    requiresApproval: boolean;
+    revokedAt: string | null;
+    createdAt: string;
+}
+
+export interface CommunityInvitation {
+    id: string;
+    communityId: string;
+    maxUses: number | null;
+    useCount: number;
+    code: string,
+    expiresAt: string | null;
+    requiresApproval: boolean;
+    revokedAt: string | null;
+    createdAt: string;
+}
+
+export interface CreateInvitationResponse extends CommunityInvitation {
+    code: string;
+}
+
+export interface JoinCommunityInvitationResponse {
+    message: string;
+    status: 'pending' | 'joined';
+    requestId?: string;
+    communityId: string;
+}
+
+export type JoinRequestStatus =
+    | 'pending'
+    | 'approved'
+    | 'rejected'
+    | 'cancelled';
+
+export interface JoinRequestUser {
+    id: string;
+    username: string;
+    displayName: string;
+    avatarUrl: string | null;
+}
+
+export interface JoinRequestInvitation {
+    id: string;
+    requiresApproval: boolean;
+    maxUses: number | null;
+    useCount: number;
+    expiresAt: string | null;
+}
+
+export interface CommunityJoinRequest {
+    id: string;
+    status: JoinRequestStatus;
+    message: string | null;
+    createdAt: string;
+    reviewedAt: string | null;
+    user: JoinRequestUser | null;
+    invitation: JoinRequestInvitation | null;
+}
+
+export interface CommunityJoinRequestsResponse {
+    items: CommunityJoinRequest[];
+    total: number;
+}
+
+export interface ReviewJoinRequestResponse {
+    message: string;
+    requestId: string;
+    status: 'approved' | 'rejected';
+    reviewedAt: string;
+}
+
+
+export interface CommunityMemberUser {
+    id: string;
+    username: string;
+    displayName: string;
+    avatarUrl: string | null;
+}
+
+export interface CommunityMember {
+    id: string;
+    user: CommunityMemberUser | null;
+    nickname: string | null;
+    joinedAt: string;
+}
+
+export interface CommunityMembersResponse {
+    items: CommunityMember[];
+    total: number;
+    limit: number;
+    offset: number;
+}
+
+export interface CommunityDetail {
+    id: string;
+    ownerId: string;
+    name: string;
+    description: string | null;
+    iconUrl: string | null;
+    visibility: 'public' | 'private';
+    createdAt: string;
+    updatedAt: string;
+}

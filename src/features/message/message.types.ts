@@ -11,6 +11,8 @@ export interface Message {
     createdAt: string;
     updatedAt: string;
     isDeleted?: boolean;
+
+    attachments?: MessageAttachment[];
 }
 
 export interface MessageReaction {
@@ -57,4 +59,20 @@ export interface UpdateMessageRequest {
 
 export interface MessageReactionRequest {
     emoji: string;
+}
+
+
+export interface MessageAttachment {
+    id: string;
+    messageId: string;
+    fileName: string;
+    mimeType: string | null;
+    fileSize: string | null;
+    createdAt: string;
+    downloadUrl: string;
+}
+
+export interface MessageAttachmentMutationResponse {
+    message: string;
+    data: MessageAttachment;
 }

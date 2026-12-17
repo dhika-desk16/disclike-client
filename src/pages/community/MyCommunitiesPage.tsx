@@ -88,7 +88,7 @@ export default function MyCommunitiesPage() {
     );
 
     return (
-        <main className="min-w-0 flex-1 overflow-y-auto bg-[#313338] p-4 text-[#dbdee1] [scrollbar-color:#1a1b1e_#2b2d31] [scrollbar-width:thin] lg:p-6">
+        <main className="min-w-0 flex-1 overflow-y-auto bg-[#18191c] p-4 text-[#dbdee1] [scrollbar-color:#1a1b1e_#2b2d31] [scrollbar-width:thin] lg:p-6">
             <div className="mx-auto max-w-5xl space-y-6">
                 <header className="flex flex-wrap items-center justify-between gap-3">
                     <div>

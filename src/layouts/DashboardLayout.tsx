@@ -2,9 +2,10 @@
 import { NavLink, Outlet } from "react-router";
 
 import { useMeCommunities } from "@/features/community/useMeCommunities";
+import { useNotificationSocket } from "@/features/notification/useNotificationSocket";
 
 const railClass = ({ isActive }: { isActive: boolean }) =>
-  `flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden text-base font-semibold text-white transition-all duration-200 hover:rounded-2xl hover:bg-[#5865f2] ${isActive ? "rounded-2xl bg-[#5865f2]" : "rounded-[24px] bg-[#313338]"
+  `flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden text-base font-semibold text-white transition-all duration-200 hover:rounded-2xl hover:bg-[#5865f2] ${isActive ? "rounded-2xl bg-[#5865f2]" : "rounded-[24px] bg-[#18191c]"
   }`;
 
 function RailItem({
@@ -40,6 +41,9 @@ function RailItem({
 }
 
 export default function DashboardLayout() {
+
+  useNotificationSocket();
+
   const {
     data,
     isLoading,
@@ -50,15 +54,15 @@ export default function DashboardLayout() {
   const communities = data?.items ?? [];
 
   return (
-    <div className="flex h-dvh min-h-[600px] overflow-hidden bg-[#313338] text-[#dbdee1]">
+    <div className="flex h-dvh min-h-[600px] overflow-hidden bg-[#101113] text-[#dbdee1]">
       <nav
         aria-label="Komunitas"
-        className="hidden w-[72px] shrink-0 flex-col items-center gap-2 overflow-y-auto bg-[#1e1f22] py-3 [scrollbar-width:none] sm:flex"
+        className="hidden w-[72px] shrink-0 flex-col items-center gap-2 overflow-y-auto bg-[#101113] py-3 [scrollbar-width:none] sm:flex"
       >
         <RailItem to="/" end title="Home">
           D
         </RailItem>
-        
+
         <RailItem to="/community/manage" title="Komunitas Saya">
           <span className="text-xl">⚙</span>
         </RailItem>
