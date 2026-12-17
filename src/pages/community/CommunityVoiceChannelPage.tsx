@@ -19,6 +19,8 @@ import {
   Volume2,
   MessageSquare,
   Send,
+  ScreenShare,
+  ScreenShareOff,
 } from 'lucide-react';
 import { ConnectionState, Track } from 'livekit-client';
 
@@ -65,9 +67,8 @@ function ParticipantTile({
 
   return (
     <div
-      className={`relative aspect-video overflow-hidden rounded-lg bg-[#2b2d31] transition-shadow ${
-        isSpeaking ? 'ring-[3px] ring-[#3ba55d]' : 'ring-1 ring-[#1f2023]'
-      }`}
+      className={`relative aspect-video overflow-hidden rounded-lg bg-[#2b2d31] transition-shadow ${isSpeaking ? 'ring-[3px] ring-[#3ba55d]' : 'ring-1 ring-[#1f2023]'
+        }`}
     >
       {cameraOn ? (
         <VideoTrack
@@ -77,9 +78,8 @@ function ParticipantTile({
       ) : (
         <div className="flex h-full items-center justify-center">
           <div
-            className={`flex h-20 w-20 items-center justify-center rounded-full text-3xl font-semibold text-white transition-shadow ${
-              isSpeaking ? 'ring-4 ring-[#3ba55d]' : ''
-            }`}
+            className={`flex h-20 w-20 items-center justify-center rounded-full text-3xl font-semibold text-white transition-shadow ${isSpeaking ? 'ring-4 ring-[#3ba55d]' : ''
+              }`}
             style={{ backgroundColor: avatarColor(participant.identity) }}
           >
             {displayName.charAt(0).toUpperCase()}
@@ -97,11 +97,47 @@ function ParticipantTile({
   );
 }
 
+function ScreenShareTile({
+  trackRef,
+  isLocal,
+}: {
+  trackRef: TrackRef;
+  isLocal: boolean;
+}) {
+  const participant = trackRef.participant;
+  const displayName = participant.name || participant.identity;
+
+  return (
+    <div className="relative h-full min-h-0 w-full overflow-hidden rounded-lg bg-black ring-1 ring-[#1f2023]">
+      {trackRef.publication?.track ? (
+        <VideoTrack
+          trackRef={trackRef}
+          className="h-full w-full object-contain"
+        />
+      ) : (
+        <div className="flex h-full items-center justify-center text-sm text-[#949ba4]">
+          Menunggu screen share...
+        </div>
+      )}
+
+      <div className="absolute bottom-2 left-2 flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded bg-black/60 px-2 py-1 text-sm font-medium text-white">
+        <ScreenShare size={14} className="shrink-0 text-[#3ba55d]" />
+        <span className="truncate">
+          {isLocal
+            ? 'Anda sedang berbagi layar'
+            : `${displayName} sedang berbagi layar`}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 function ControlButton({
   title,
   onClick,
   disabled,
   off,
+  active,
   danger,
   children,
 }: {
@@ -109,14 +145,17 @@ function ControlButton({
   onClick: () => void;
   disabled?: boolean;
   off?: boolean;
+  active?: boolean;
   danger?: boolean;
   children: React.ReactNode;
 }) {
   const color = danger
     ? 'bg-[#da373c] text-white hover:bg-[#a12828]'
-    : off
-      ? 'bg-white text-[#1e1f22] hover:bg-[#dbdee1]'
-      : 'bg-[#2b2d31] text-white hover:bg-[#383a40]';
+    : active
+      ? 'bg-[#248046] text-white hover:bg-[#1a6334]'
+      : off
+        ? 'bg-white text-[#1e1f22] hover:bg-[#dbdee1]'
+        : 'bg-[#2b2d31] text-white hover:bg-[#383a40]';
 
   return (
     <button
@@ -165,7 +204,7 @@ function VoiceChannelChat() {
   };
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col border-l border-[#1f2023] bg-[#313338]">
+    <div className="flex h-full min-h-0 w-full flex-col border-l border-[#1f2023] bg-[#18191c]">
       <header className="flex h-12 shrink-0 items-center gap-2 border-b border-[#1f2023] px-4 shadow-sm">
         <MessageSquare size={18} className="shrink-0 text-[#80848e]" />
         <span className="truncate text-[15px] font-semibold text-white">
@@ -260,10 +299,16 @@ function VoiceRoomContent({
       withPlaceholder: true,
     },
   ]);
+  const screenTracks = useTracks([Track.Source.ScreenShare]);
+
   const participants = useParticipants();
   const connectionState = useConnectionState();
-  const { localParticipant, isMicrophoneEnabled, isCameraEnabled } =
-    useLocalParticipant();
+  const {
+    localParticipant,
+    isMicrophoneEnabled,
+    isCameraEnabled,
+    isScreenShareEnabled,
+  } = useLocalParticipant();
 
   const reconnecting =
     connectionState === ConnectionState.Reconnecting ||
@@ -305,11 +350,44 @@ function VoiceRoomContent({
     }
   }, [localParticipant, isMicrophoneEnabled]);
 
-  const errorMessage = micError ?? cameraError;
+  const [screenLoading, setScreenLoading] = useState(false);
+  const [screenError, setScreenError] = useState<string | null>(null);
+
+  // getDisplayMedia tidak tersedia di sebagian besar browser mobile
+  const canShareScreen =
+    typeof navigator !== 'undefined' &&
+    !!navigator.mediaDevices &&
+    typeof navigator.mediaDevices.getDisplayMedia === 'function';
+
+  const toggleScreenShare = useCallback(async () => {
+    setScreenLoading(true);
+    setScreenError(null);
+
+    try {
+      // Audio layar tidak diikutkan karena backend hanya mengizinkan SCREEN_SHARE (video)
+      await localParticipant.setScreenShareEnabled(!isScreenShareEnabled, {
+        audio: false,
+      });
+    } catch (err) {
+      // User menekan "Batal" di dialog pilih layar -> bukan error
+      const cancelled =
+        err instanceof DOMException &&
+        (err.name === 'NotAllowedError' || err.name === 'AbortError');
+
+      if (!cancelled) {
+        setScreenError('Tidak dapat membagikan layar. Periksa izin browser.');
+      }
+    } finally {
+      setScreenLoading(false);
+    }
+  }, [localParticipant, isScreenShareEnabled]);
+
+  const errorMessage = micError ?? cameraError ?? screenError;
+  const hasScreenShare = screenTracks.length > 0;
 
   return (
-    <div className="flex h-full min-h-0 flex-1 flex-col bg-[#1e1f22]">
-      <header className="flex h-12 shrink-0 items-center justify-between border-b border-[#1f2023] bg-[#313338] px-4 shadow-sm">
+    <div className="flex h-full min-h-0 flex-1 flex-col bg-[#101113]">
+      <header className="flex h-12 shrink-0 items-center justify-between border-b border-[#1f2023] bg-[#18191c] px-4 shadow-sm">
         <div className="flex min-w-0 items-center gap-2">
           <Volume2 size={20} className="shrink-0 text-[#80848e]" />
           <span className="truncate text-[15px] font-semibold text-white">
@@ -332,19 +410,56 @@ function VoiceRoomContent({
         </div>
       )}
 
-      <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto p-4 [scrollbar-color:#1a1b1e_#2b2d31] [scrollbar-width:thin]">
-        <div className={`grid w-full gap-3 ${gridClass(cameraTracks.length)}`}>
-          {cameraTracks.map((trackRef) => (
-            <ParticipantTile
-              key={`${trackRef.participant.identity}-${trackRef.source}`}
-              trackRef={trackRef}
-              isLocal={
-                trackRef.participant.identity === localParticipant.identity
-              }
-            />
-          ))}
+      {hasScreenShare ? (
+        <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
+          {/* Stage: layar yang dibagikan */}
+          <div
+            className={`grid min-h-0 flex-1 auto-rows-fr gap-3 ${screenTracks.length > 1 ? 'md:grid-cols-2' : 'grid-cols-1'
+              }`}
+          >
+            {screenTracks.map((trackRef) => (
+              <ScreenShareTile
+                key={`${trackRef.participant.identity}-${trackRef.source}`}
+                trackRef={trackRef}
+                isLocal={
+                  trackRef.participant.identity === localParticipant.identity
+                }
+              />
+            ))}
+          </div>
+
+          {/* Strip peserta */}
+          <div className="flex shrink-0 gap-3 overflow-x-auto pb-1 [scrollbar-color:#1a1b1e_#2b2d31] [scrollbar-width:thin]">
+            {cameraTracks.map((trackRef) => (
+              <div
+                key={`${trackRef.participant.identity}-${trackRef.source}`}
+                className="w-44 shrink-0"
+              >
+                <ParticipantTile
+                  trackRef={trackRef}
+                  isLocal={
+                    trackRef.participant.identity === localParticipant.identity
+                  }
+                />
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto p-4 [scrollbar-color:#1a1b1e_#2b2d31] [scrollbar-width:thin]">
+          <div className={`grid w-full gap-3 ${gridClass(cameraTracks.length)}`}>
+            {cameraTracks.map((trackRef) => (
+              <ParticipantTile
+                key={`${trackRef.participant.identity}-${trackRef.source}`}
+                trackRef={trackRef}
+                isLocal={
+                  trackRef.participant.identity === localParticipant.identity
+                }
+              />
+            ))}
+          </div>
+        </div>
+      )}
 
       <footer className="flex shrink-0 flex-col items-center gap-3 px-4 pb-5 pt-3">
         {errorMessage && (
@@ -374,6 +489,23 @@ function VoiceRoomContent({
           >
             {isCameraEnabled ? <Video size={20} /> : <VideoOff size={20} />}
           </ControlButton>
+
+          {canShareScreen && (
+            <ControlButton
+              title={
+                isScreenShareEnabled ? 'Hentikan Berbagi Layar' : 'Bagikan Layar'
+              }
+              onClick={toggleScreenShare}
+              disabled={screenLoading || reconnecting}
+              active={isScreenShareEnabled}
+            >
+              {isScreenShareEnabled ? (
+                <ScreenShareOff size={20} />
+              ) : (
+                <ScreenShare size={20} />
+              )}
+            </ControlButton>
+          )}
 
           <ControlButton title="Keluar" onClick={onLeave} danger>
             <PhoneOff size={20} />
@@ -411,7 +543,7 @@ export default function CommunityVoiceChannelPage() {
 
   if (!communityId || !channelId) {
     return (
-      <div className="flex h-full min-h-[560px] items-center justify-center bg-[#313338] text-sm text-[#f23f43]">
+      <div className="flex h-full min-h-[560px] items-center justify-center bg-[#18191c] text-sm text-[#f23f43]">
         Community atau channel tidak ditemukan.
       </div>
     );
@@ -419,7 +551,7 @@ export default function CommunityVoiceChannelPage() {
 
   if (connecting) {
     return (
-      <div className="flex h-full min-h-[560px] items-center justify-center bg-[#313338] text-sm text-[#949ba4]">
+      <div className="flex h-full min-h-[560px] items-center justify-center bg-[#18191c] text-sm text-[#949ba4]">
         Menyambungkan ke voice channel...
       </div>
     );
@@ -442,7 +574,7 @@ export default function CommunityVoiceChannelPage() {
   const inOtherChannel = !!session && !isHere;
 
   return (
-    <div className="flex h-full min-h-[560px] flex-col bg-[#313338]">
+    <div className="flex h-full min-h-[560px] flex-col bg-[#18191c]">
       <header className="flex h-12 shrink-0 items-center gap-2 border-b border-[#1f2023] px-4 shadow-sm">
         <Volume2 size={20} className="text-[#80848e]" />
         <span className="text-[15px] font-semibold text-white">

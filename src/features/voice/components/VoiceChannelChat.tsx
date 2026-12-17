@@ -142,7 +142,7 @@ export function VoiceChannelChat() {
     }, [input, room]);
 
     return (
-        <section className="flex h-full min-h-0 w-full flex-col border-l border-[#1f2023] bg-[#313338] text-[#dbdee1]">
+        <section className="flex h-full min-h-0 w-full flex-col border-l border-[#1f2023] bg-[#18191c] text-[#dbdee1]">
             <header className="flex h-12 shrink-0 items-center gap-2 border-b border-[#1f2023] px-4 shadow-sm">
                 <MessageSquare size={18} className="shrink-0 text-[#80848e]" />
                 <h2 className="truncate text-[15px] font-semibold text-white">

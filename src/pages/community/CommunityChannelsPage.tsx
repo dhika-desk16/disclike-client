@@ -20,7 +20,7 @@ type ChannelFormData = {
 };
 
 const fieldClass =
-    'w-full rounded bg-[#1e1f22] px-3 py-2.5 text-sm text-[#dbdee1] outline-none transition focus:ring-2 focus:ring-[#5865f2] disabled:cursor-not-allowed disabled:opacity-50';
+    'w-full rounded bg-[#101113] px-3 py-2.5 text-sm text-[#dbdee1] outline-none transition focus:ring-2 focus:ring-[#5865f2] disabled:cursor-not-allowed disabled:opacity-50';
 
 const labelClass =
     'text-xs font-bold uppercase tracking-wide text-[#b5bac1]';
@@ -115,7 +115,7 @@ export default function CommunityChannelsPage() {
     }
 
     return (
-        <div className="h-full overflow-y-auto bg-[#313338] text-[#dbdee1] [scrollbar-color:#1a1b1e_#2b2d31] [scrollbar-width:thin]">
+        <div className="h-full overflow-y-auto bg-[#18191c] text-[#dbdee1] [scrollbar-color:#1a1b1e_#2b2d31] [scrollbar-width:thin]">
             <div className="space-y-6 p-4 pt-16 lg:p-10 lg:pt-10">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>

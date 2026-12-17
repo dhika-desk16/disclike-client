@@ -14,7 +14,7 @@ function CommunityItem({ id, name, description, iconUrl }: CommunityItemProps) {
   return (
     <Link
       to={`/community/${id}`}
-      className="group flex items-center gap-3 rounded-lg bg-[#313338] p-3 transition-colors hover:bg-[#35373c]"
+      className="group flex items-center gap-3 rounded-lg bg-[#18191c] p-3 transition-colors hover:bg-[#35373c]"
     >
       <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#5865f2] font-semibold text-white transition-all group-hover:rounded-xl">
         {iconUrl ? (
@@ -31,9 +31,7 @@ function CommunityItem({ id, name, description, iconUrl }: CommunityItemProps) {
         </p>
       </div>
 
-      <span className="text-sm text-[#949ba4] transition-transform group-hover:translate-x-0.5 group-hover:text-[#dbdee1]">
-        →
-      </span>
+
     </Link>
   );
 }
@@ -53,10 +51,10 @@ export default function DashboardPage() {
   const memberCommunities = communities.filter((community) => !community.isOwner);
 
   return (
-    <div className="flex min-h-full w-full bg-[#313338] text-[#dbdee1]">
+    <div className="flex min-h-full w-full bg-[#18191c] text-[#dbdee1] border-y-[0.5px] border-[#2b2d31]">
       <div className="min-w-0 flex-1 space-y-4 overflow-y-auto p-4 [scrollbar-color:#1a1b1e_#2b2d31] [scrollbar-width:thin] lg:p-5">
 
-        <section className="overflow-hidden rounded-lg bg-[#2b2d31]">
+        <section className="overflow-hidden rounded-lg bg-[#141518] border-[0.5px] border-[#2b2d31]">
           <div className="h-2 bg-[#5865f2]" />
           <div className="p-4">
             <h1 className="text-2xl font-bold text-white">
@@ -71,7 +69,7 @@ export default function DashboardPage() {
 
         <div className="grid gap-4 lg:grid-cols-2">
 
-          <section className="space-y-3 rounded-lg bg-[#2b2d31] p-4">
+          <section className="space-y-3 rounded-lg bg-[#141518] border-[0.5px] border-[#2b2d31] p-4">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-bold uppercase tracking-wide text-[#b5bac1]">
                 Komunitas Saya
@@ -160,7 +158,7 @@ export default function DashboardPage() {
             )}
           </section>
 
-          <section className="space-y-2 rounded-lg bg-[#2b2d31] p-4">
+          <section className="space-y-2 rounded-lg bg-[#141518] border-[0.5px] border-[#2b2d31] p-4">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-bold uppercase tracking-wide text-[#b5bac1]">
                 Pesan Terbaru
@@ -177,7 +175,7 @@ export default function DashboardPage() {
           </section>
         </div>
 
-        <section className="space-y-2 rounded-lg bg-[#2b2d31] p-4">
+        <section className="space-y-2 rounded-lg bg-[#141518] border-[0.5px] border-[#2b2d31] p-4">
           <div className="flex items-center justify-between">
             <h2 className="text-xs font-bold uppercase tracking-wide text-[#b5bac1]">
               Notifikasi Terbaru
@@ -194,7 +192,7 @@ export default function DashboardPage() {
         </section>
       </div>
 
-      <aside className="hidden w-60 shrink-0 border-l border-[#1f2023] bg-[#2b2d31] p-4 xl:block">
+      <aside className="hidden w-60 shrink-0 border-l border-[#1f2023] bg-[#101113] p-4 xl:block">
         <p className="text-xs font-bold uppercase tracking-wide text-[#b5bac1]">
           Active Now
         </p>

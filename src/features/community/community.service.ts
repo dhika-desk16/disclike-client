@@ -4,11 +4,19 @@ import type {
     CommunityChannelCategoriesResponse,
     CommunityChannelsResponse,
     CommunityDetail,
+    CommunityInvitation,
+    CommunityJoinRequestsResponse,
+    CommunityMembersResponse,
     CreateCommunityChannelRequest,
     CreateCommunityChannelResponse,
     CreateCommunityRequest,
+    CreateInvitationRequest,
+    CreateInvitationResponse,
+    JoinCommunityInvitationResponse,
+    JoinRequestStatus,
     MeCommunitiesResponse,
     PublicCommunitiesResponse,
+    ReviewJoinRequestResponse,
     UpdateCommunityRequest,
     UpdateCommunityResponse,
 } from './community.types';
@@ -97,6 +105,110 @@ export const communityService = {
         return getApiData(response);
     },
 
+    async createInvitation(
+        communityId: string,
+        payload: CreateInvitationRequest,
+    ): Promise<CreateInvitationResponse> {
+        const response = await api.post(
+            `/community/${communityId}/invitations`,
+            payload,
+        );
+
+        return getApiData(response);
+    },
+
+
+    async getCommunityInvitations(
+        communityId: string,
+    ): Promise<CommunityInvitation[]> {
+        const response = await api.get(
+            `/community/${communityId}/invitations`,
+        );
+
+        return getApiData(response);
+    },
+
+    async revokeInvitation(
+        communityId: string,
+        invitationId: string,
+    ): Promise<CommunityInvitation> {
+        const response = await api.patch(
+            `/community/${communityId}/invitations/${invitationId}/revoke`,
+        );
+
+        return getApiData(response);
+    },
+
+    async joinCommunityInvitation(
+        code: string,
+    ): Promise<JoinCommunityInvitationResponse> {
+        const response = await api.post(
+            `/community/invitations/${encodeURIComponent(code)}/join`,
+        );
+
+        return getApiData(response);
+    },
+
+
+    async getJoinRequests(
+        communityId: string,
+        status?: JoinRequestStatus,
+    ): Promise<CommunityJoinRequestsResponse> {
+        const response = await api.get(
+            `/community/${communityId}/join-requests`,
+            {
+                params: status ? { status } : undefined,
+            },
+        );
+
+        return getApiData(response);
+    },
+
+    async approveJoinRequest(
+        communityId: string,
+        requestId: string,
+    ): Promise<ReviewJoinRequestResponse> {
+        const response = await api.patch(
+            `/community/${communityId}/join-requests/${requestId}/approve`,
+        );
+
+        return getApiData(response);
+    },
+
+    async rejectJoinRequest(
+        communityId: string,
+        requestId: string,
+    ): Promise<ReviewJoinRequestResponse> {
+        const response = await api.patch(
+            `/community/${communityId}/join-requests/${requestId}/reject`,
+        );
+
+        return getApiData(response);
+    },
+
+
+    async getCommunityMembers(
+        communityId: string,
+        limit = 20,
+        offset = 0,
+    ): Promise<CommunityMembersResponse> {
+        const response = await api.get(
+            `/community/${communityId}/members`,
+            {
+                params: { limit, offset },
+            },
+        );
+
+        return getApiData(response);
+    },
+    
+    async deleteCommunity(
+        communityId: string,
+    ): Promise<{ message: string }> {
+        const response = await api.delete(`/community/${communityId}`);
+
+        return getApiData(response);
+    },
 };
 
 

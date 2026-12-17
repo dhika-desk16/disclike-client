@@ -8,6 +8,7 @@ import type {
     CreateMessageRequest,
     UpdateMessageRequest,
     MessageReactionRequest,
+    MessageAttachmentMutationResponse,
 } from './message.types';
 
 export const messageService = {
@@ -101,5 +102,44 @@ export const messageService = {
         );
 
         return getApiData(response);
+    },
+
+
+    async uploadAttachment(
+        communityId: string,
+        channelId: string,
+        messageId: string,
+        file: File,
+    ): Promise<MessageAttachmentMutationResponse> {
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const response = await api.post(
+            `/community/${communityId}/channels/${channelId}/messages/${messageId}/attachments`,
+            formData,
+            {
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                },
+            },
+        );
+
+        return getApiData(response);
+    },
+
+    async downloadAttachment(
+        communityId: string,
+        channelId: string,
+        messageId: string,
+        attachmentId: string,
+    ): Promise<Blob> {
+        const response = await api.get(
+            `/community/${communityId}/channels/${channelId}/messages/${messageId}/attachments/${attachmentId}`,
+            {
+                responseType: 'blob',
+            },
+        );
+
+        return response.data;
     },
 };
