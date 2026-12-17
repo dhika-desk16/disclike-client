@@ -25,5 +25,4 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "../disclike-platform/src/user/dto/update-profile.dto.ts"]
 }
