@@ -9,6 +9,8 @@ import type { CommunityChannelCategory } from '@/features/community/community.ty
 import { useCreateCommunityChannelCategory } from '@/features/community/useCreateCommunityChannelCategory';
 import { useUpdateCommunityChannelCategory } from '@/features/community/useUpdateCommunityChannelCategory';
 import { useDeleteCommunityChannelCategory } from '@/features/community/useDeleteCommunityChannelCategory';
+import { useNavDrawer } from './navDrawerContext';
+import { UserPanel } from '@/features/user/UserPanel';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
     `group flex items-center gap-1.5 rounded px-2 py-[6px] text-[15px] font-medium transition ${isActive
@@ -67,7 +69,7 @@ function GearIcon() {
 
 export default function CommunityLayout() {
     const { communityId = '' } = useParams();
-
+    const { open: drawerOpen, close: closeDrawer } = useNavDrawer();
 
     const [categoryDialogOpen, setCategoryDialogOpen] = useState(false);
     const [editingCategory, setEditingCategory] =
@@ -236,7 +238,7 @@ export default function CommunityLayout() {
 
     if (isCommunityError || !community) {
         return (
-            <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-3 bg-[#18191c]">
+            <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-3 bg-[#18191c] p-4 text-center">
                 <p className="text-sm text-[#f23f43]">
                     Gagal memuat komunitas.
                 </p>
@@ -261,7 +263,10 @@ export default function CommunityLayout() {
 
     return (
         <>
-            <aside className="hidden w-52 shrink-0 flex-col bg-[#101113] md:flex lg:w-60">
+            <aside
+                className={`fixed inset-y-0 left-[72px] z-40 flex w-60 shrink-0 flex-col bg-[#101113] transition-transform duration-200 md:static md:z-auto md:w-52 md:translate-x-0 lg:w-60 ${drawerOpen ? 'translate-x-0' : '-translate-x-[312px]'
+                    }`}
+            >
                 <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#1f2023] px-3 shadow-sm">
                     <div className="flex min-w-0 items-center gap-2">
                         {community.iconUrl ? (
@@ -285,6 +290,7 @@ export default function CommunityLayout() {
                         to={`${base}/settings`}
                         title="Settings"
                         aria-label="Settings"
+                        onClick={closeDrawer}
                         className="flex h-8 w-8 shrink-0 items-center justify-center rounded text-[#b5bac1] transition hover:bg-[#35373c] hover:text-[#dbdee1]"
                     >
                         <GearIcon />
@@ -337,7 +343,8 @@ export default function CommunityLayout() {
                                             {category.name}
                                         </p>
 
-                                        <div className="flex shrink-0 items-center gap-1 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
+                                        {/* Mobile (tanpa hover): selalu terlihat. Desktop: muncul saat hover/fokus */}
+                                        <div className="flex shrink-0 items-center gap-1 transition focus-within:opacity-100 md:opacity-0 md:group-hover:opacity-100">
                                             <button
                                                 type="button"
                                                 onClick={() => openEditCategoryDialog(category)}
@@ -373,6 +380,7 @@ export default function CommunityLayout() {
                                                     key={channel.id}
                                                     to={`${base}/channel/${channel.id}`}
                                                     className={navClass}
+                                                    onClick={closeDrawer}
                                                 >
                                                     <HashIcon />
                                                     <span className="truncate">
@@ -388,6 +396,7 @@ export default function CommunityLayout() {
                                                     key={channel.id}
                                                     to={`${base}/voice/${channel.id}`}
                                                     className={navClass}
+                                                    onClick={closeDrawer}
                                                 >
                                                     <VoiceIcon />
                                                     <span className="truncate">
@@ -424,6 +433,7 @@ export default function CommunityLayout() {
                                                     key={channel.id}
                                                     to={`${base}/channel/${channel.id}`}
                                                     className={navClass}
+                                                    onClick={closeDrawer}
                                                 >
                                                     <HashIcon />
                                                     <span className="truncate">
@@ -439,6 +449,7 @@ export default function CommunityLayout() {
                                                     key={channel.id}
                                                     to={`${base}/voice/${channel.id}`}
                                                     className={navClass}
+                                                    onClick={closeDrawer}
                                                 >
                                                     <VoiceIcon />
                                                     <span className="truncate">
@@ -463,9 +474,7 @@ export default function CommunityLayout() {
 
                 <VoiceStatusBar />
 
-                <div className="flex h-[52px] shrink-0 items-center bg-[#232428] px-3 text-xs text-[#949ba4]">
-                    User panel
-                </div>
+                <UserPanel onNavigate={closeDrawer} />
             </aside>
 
 
@@ -473,7 +482,7 @@ export default function CommunityLayout() {
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
                     <form
                         onSubmit={handleCategorySubmit}
-                        className="w-full max-w-md space-y-4 rounded-lg border border-[#3f4147] bg-[#232428] p-5 shadow-xl"
+                        className="max-h-full w-full max-w-md space-y-4 overflow-y-auto rounded-lg border border-[#3f4147] bg-[#232428] p-4 shadow-xl sm:p-5"
                     >
                         <div>
                             <h2 className="text-lg font-semibold text-white">
@@ -505,7 +514,7 @@ export default function CommunityLayout() {
                                 required
                                 autoFocus
                                 placeholder="Contoh: GENERAL"
-                                className="w-full rounded border border-[#3f4147] bg-[#18191c] px-3 py-2 text-sm text-white outline-none focus:border-[#5865f2]"
+                                className="w-full rounded border border-[#3f4147] bg-[#18191c] px-3 py-2 text-base text-white outline-none focus:border-[#5865f2] sm:text-sm"
                             />
                         </div>
 
@@ -528,7 +537,7 @@ export default function CommunityLayout() {
                                     setCategoryPosition(event.target.value)
                                 }
                                 required
-                                className="w-full rounded border border-[#3f4147] bg-[#18191c] px-3 py-2 text-sm text-white outline-none focus:border-[#5865f2]"
+                                className="w-full rounded border border-[#3f4147] bg-[#18191c] px-3 py-2 text-base text-white outline-none focus:border-[#5865f2] sm:text-sm"
                             />
                         </div>
 
@@ -541,7 +550,7 @@ export default function CommunityLayout() {
                                 </p>
                             )}
 
-                        <div className="flex justify-end gap-2">
+                        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                             <button
                                 type="button"
                                 disabled={isSavingCategory}
@@ -574,7 +583,7 @@ export default function CommunityLayout() {
 
             {deletingCategory && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-                    <div className="w-full max-w-md space-y-4 rounded-lg border border-[#3f4147] bg-[#232428] p-5 shadow-xl">
+                    <div className="max-h-full w-full max-w-md space-y-4 overflow-y-auto rounded-lg border border-[#3f4147] bg-[#232428] p-4 shadow-xl sm:p-5">
                         <div>
                             <h2 className="text-lg font-semibold text-white">
                                 Hapus kategori?
@@ -597,7 +606,7 @@ export default function CommunityLayout() {
                             </p>
                         )}
 
-                        <div className="flex justify-end gap-2">
+                        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                             <button
                                 type="button"
                                 disabled={deleteCategoryMutation.isPending}

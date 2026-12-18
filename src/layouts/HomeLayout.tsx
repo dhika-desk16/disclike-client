@@ -1,9 +1,10 @@
-
 import { VoiceStatusBar } from '@/features/voice/VoiceStatusBar';
 import { useDirectConversations } from '@/features/direct-message/useDirectMessages';
 import { getApiErrorMessage } from '@/lib/api';
 import { NavLink, Outlet } from 'react-router';
 import { useUnreadNotificationCount } from '@/features/notification/useNotifications';
+import { useNavDrawer } from './navDrawerContext';
+import { UserPanel } from '@/features/user/UserPanel';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   `flex items-center gap-3 rounded px-2 py-[7px] text-[15px] font-medium transition ${isActive
@@ -13,6 +14,7 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
 
 export default function HomeLayout() {
   const conversationsQuery = useDirectConversations();
+  const { open, close } = useNavDrawer();
 
   const unreadNotificationQuery = useUnreadNotificationCount();
   const unreadNotificationCount = unreadNotificationQuery.data ?? 0;
@@ -20,7 +22,10 @@ export default function HomeLayout() {
 
   return (
     <>
-      <aside className="hidden w-52 shrink-0 flex-col rounded-xl rounded-b-none rounded-e-none border-[0.5px] border-e-0 border-[#2b2d31] bg-[#101113] md:flex lg:w-60">
+      <aside
+        className={`fixed inset-y-0 left-[72px] z-40 flex w-60 shrink-0 flex-col border-[#2b2d31] bg-[#101113] transition-transform duration-200 md:static md:z-auto md:w-52 md:translate-x-0 md:rounded-xl md:rounded-b-none md:rounded-e-none md:border-[0.5px] md:border-e-0 lg:w-60 ${open ? 'translate-x-0' : '-translate-x-[312px]'
+          }`}
+      >
         <div className="flex h-12 shrink-0 items-center border-b border-[#1f2023] px-2.5 shadow-sm">
           <input
             readOnly
@@ -31,10 +36,14 @@ export default function HomeLayout() {
 
         <div className="flex-1 overflow-y-auto [scrollbar-color:#1a1b1e_#2b2d31] [scrollbar-width:thin]">
           <nav className="space-y-0.5 p-2" aria-label="Navigasi utama">
-            <NavLink to="/friends" className={navClass}>
+            <NavLink to="/friends" className={navClass} onClick={close}>
               Friends
             </NavLink>
-            <NavLink to="/notifications" className={navClass}>
+            <NavLink
+              to="/notifications"
+              className={navClass}
+              onClick={close}
+            >
               <span className="min-w-0 flex-1">Notifications</span>
 
               {unreadNotificationCount > 0 && (
@@ -45,10 +54,9 @@ export default function HomeLayout() {
                 </span>
               )}
             </NavLink>
-            <NavLink to="/profile" className={navClass}>
+            <NavLink to="/profile" className={navClass} onClick={close}>
               Profile
             </NavLink>
-            
           </nav>
 
           <div className="px-4 pb-1 pt-4">
@@ -98,6 +106,7 @@ export default function HomeLayout() {
                   key={conversation.id}
                   to={`/dm/${conversation.id}`}
                   className={navClass}
+                  onClick={close}
                 >
                   <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#404249] text-xs font-semibold text-white">
                     {participant.avatarUrl ? (
@@ -107,9 +116,7 @@ export default function HomeLayout() {
                         className="size-full object-cover"
                       />
                     ) : (
-                      participant.displayName
-                        .charAt(0)
-                        .toUpperCase()
+                      participant.displayName.charAt(0).toUpperCase()
                     )}
                   </div>
 
@@ -130,9 +137,7 @@ export default function HomeLayout() {
 
         <VoiceStatusBar />
 
-        <div className="flex h-[52px] shrink-0 items-center bg-[#232428] px-3 text-xs text-[#949ba4]">
-          User panel
-        </div>
+        <UserPanel onNavigate={close} />
       </aside>
 
       <main className="min-w-0 flex-1 overflow-y-auto bg-[#18191c]">
