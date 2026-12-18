@@ -4,6 +4,11 @@ import { useCommunity } from '@/features/community/useCommunity';
 import { useCommunityChannels } from '@/features/community/useCommunityChannels';
 import { useCommunityChannelCategories } from '@/features/community/useCommunityChannelCategories';
 import { VoiceStatusBar } from '@/features/voice/VoiceStatusBar';
+import { useState, type FormEvent } from 'react';
+import type { CommunityChannelCategory } from '@/features/community/community.types';
+import { useCreateCommunityChannelCategory } from '@/features/community/useCreateCommunityChannelCategory';
+import { useUpdateCommunityChannelCategory } from '@/features/community/useUpdateCommunityChannelCategory';
+import { useDeleteCommunityChannelCategory } from '@/features/community/useDeleteCommunityChannelCategory';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
     `group flex items-center gap-1.5 rounded px-2 py-[6px] text-[15px] font-medium transition ${isActive
@@ -62,6 +67,96 @@ function GearIcon() {
 
 export default function CommunityLayout() {
     const { communityId = '' } = useParams();
+
+
+    const [categoryDialogOpen, setCategoryDialogOpen] = useState(false);
+    const [editingCategory, setEditingCategory] =
+        useState<CommunityChannelCategory | null>(null);
+
+    const [categoryName, setCategoryName] = useState('');
+    const [categoryPosition, setCategoryPosition] = useState('0');
+    const [deletingCategory, setDeletingCategory] =
+        useState<CommunityChannelCategory | null>(null);
+
+    const createCategoryMutation =
+        useCreateCommunityChannelCategory(communityId);
+
+    const updateCategoryMutation =
+        useUpdateCommunityChannelCategory(communityId);
+
+    const deleteCategoryMutation =
+        useDeleteCommunityChannelCategory(communityId);
+
+    const isSavingCategory =
+        createCategoryMutation.isPending ||
+        updateCategoryMutation.isPending;
+
+    function openCreateCategoryDialog() {
+        setEditingCategory(null);
+        setCategoryName('');
+        setCategoryPosition(String(categories.length));
+        createCategoryMutation.reset();
+        updateCategoryMutation.reset();
+        setCategoryDialogOpen(true);
+    }
+
+    function openEditCategoryDialog(
+        category: CommunityChannelCategory,
+    ) {
+        setEditingCategory(category);
+        setCategoryName(category.name);
+        setCategoryPosition(String(category.position));
+        createCategoryMutation.reset();
+        updateCategoryMutation.reset();
+        setCategoryDialogOpen(true);
+    }
+
+    async function handleCategorySubmit(
+        event: FormEvent<HTMLFormElement>,
+    ) {
+        event.preventDefault();
+
+        const name = categoryName.trim();
+        const position = Number(categoryPosition);
+
+        if (
+            !name ||
+            name.length > 100 ||
+            !Number.isInteger(position) ||
+            position < 0 ||
+            position > 2147483647
+        ) {
+            return;
+        }
+
+        try {
+            if (editingCategory) {
+                await updateCategoryMutation.mutateAsync({
+                    categoryId: editingCategory.id,
+                    payload: { name, position },
+                });
+            } else {
+                await createCategoryMutation.mutateAsync({
+                    name,
+                    position,
+                });
+            }
+
+            setCategoryDialogOpen(false);
+        } catch { /* empty */ }
+    }
+
+    async function handleDeleteCategory() {
+        if (!deletingCategory) return;
+
+        try {
+            await deleteCategoryMutation.mutateAsync(
+                deletingCategory.id,
+            );
+
+            setDeletingCategory(null);
+        } catch { /* empty */ }
+    }
 
     const {
         data: community,
@@ -220,11 +315,53 @@ export default function CommunityLayout() {
                         </div>
                     ) : (
                         <>
+                            <div className="flex items-center justify-between px-1">
+                                <span className="text-xs font-semibold uppercase tracking-wide text-[#949ba4]">
+                                    Kategori Channel
+                                </span>
+
+                                <button
+                                    type="button"
+                                    onClick={openCreateCategoryDialog}
+                                    title="Tambah kategori"
+                                    aria-label="Tambah kategori"
+                                    className="flex h-6 w-6 items-center justify-center rounded text-[#949ba4] transition hover:bg-[#35373c] hover:text-white"
+                                >
+                                    +
+                                </button>
+                            </div>
                             {groupedCategories.map((category) => (
                                 <section key={category.id}>
-                                    <p className="truncate px-1 pb-1 text-xs font-semibold uppercase tracking-wide text-[#949ba4] hover:text-[#dbdee1]">
-                                        {category.name}
-                                    </p>
+                                    <div className="group flex items-center justify-between gap-2 px-1 pb-1">
+                                        <p className="min-w-0 truncate text-xs font-semibold uppercase tracking-wide text-[#949ba4]">
+                                            {category.name}
+                                        </p>
+
+                                        <div className="flex shrink-0 items-center gap-1 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100">
+                                            <button
+                                                type="button"
+                                                onClick={() => openEditCategoryDialog(category)}
+                                                title="Edit kategori"
+                                                aria-label={`Edit kategori ${category.name}`}
+                                                className="rounded px-1 text-xs text-[#949ba4] hover:bg-[#35373c] hover:text-white"
+                                            >
+                                                Edit
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    deleteCategoryMutation.reset();
+                                                    setDeletingCategory(category);
+                                                }}
+                                                title="Hapus kategori"
+                                                aria-label={`Hapus kategori ${category.name}`}
+                                                className="rounded px-1 text-xs text-[#ed4245] hover:bg-[#35373c]"
+                                            >
+                                                Hapus
+                                            </button>
+                                        </div>
+                                    </div>
 
                                     <nav
                                         aria-label={category.name}
@@ -325,11 +462,165 @@ export default function CommunityLayout() {
                 </div>
 
                 <VoiceStatusBar />
-                
+
                 <div className="flex h-[52px] shrink-0 items-center bg-[#232428] px-3 text-xs text-[#949ba4]">
                     User panel
                 </div>
             </aside>
+
+
+            {categoryDialogOpen && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+                    <form
+                        onSubmit={handleCategorySubmit}
+                        className="w-full max-w-md space-y-4 rounded-lg border border-[#3f4147] bg-[#232428] p-5 shadow-xl"
+                    >
+                        <div>
+                            <h2 className="text-lg font-semibold text-white">
+                                {editingCategory
+                                    ? 'Edit Kategori'
+                                    : 'Buat Kategori'}
+                            </h2>
+
+                            <p className="mt-1 text-sm text-[#949ba4]">
+                                Atur nama dan urutan kategori channel.
+                            </p>
+                        </div>
+
+                        <div className="space-y-1.5">
+                            <label
+                                htmlFor="category-name"
+                                className="text-sm font-medium text-[#dbdee1]"
+                            >
+                                Nama kategori
+                            </label>
+
+                            <input
+                                id="category-name"
+                                value={categoryName}
+                                onChange={(event) =>
+                                    setCategoryName(event.target.value)
+                                }
+                                maxLength={100}
+                                required
+                                autoFocus
+                                placeholder="Contoh: GENERAL"
+                                className="w-full rounded border border-[#3f4147] bg-[#18191c] px-3 py-2 text-sm text-white outline-none focus:border-[#5865f2]"
+                            />
+                        </div>
+
+                        <div className="space-y-1.5">
+                            <label
+                                htmlFor="category-position"
+                                className="text-sm font-medium text-[#dbdee1]"
+                            >
+                                Posisi
+                            </label>
+
+                            <input
+                                id="category-position"
+                                type="number"
+                                min={0}
+                                max={2147483647}
+                                step={1}
+                                value={categoryPosition}
+                                onChange={(event) =>
+                                    setCategoryPosition(event.target.value)
+                                }
+                                required
+                                className="w-full rounded border border-[#3f4147] bg-[#18191c] px-3 py-2 text-sm text-white outline-none focus:border-[#5865f2]"
+                            />
+                        </div>
+
+                        {(createCategoryMutation.isError ||
+                            updateCategoryMutation.isError) && (
+                                <p className="text-sm text-[#ed4245]">
+                                    {createCategoryMutation.error?.message ??
+                                        updateCategoryMutation.error?.message ??
+                                        'Gagal menyimpan kategori.'}
+                                </p>
+                            )}
+
+                        <div className="flex justify-end gap-2">
+                            <button
+                                type="button"
+                                disabled={isSavingCategory}
+                                onClick={() => setCategoryDialogOpen(false)}
+                                className="rounded px-4 py-2 text-sm text-[#dbdee1] hover:bg-[#35373c] disabled:opacity-50"
+                            >
+                                Batal
+                            </button>
+
+                            <button
+                                type="submit"
+                                disabled={
+                                    isSavingCategory ||
+                                    !categoryName.trim() ||
+                                    !Number.isInteger(Number(categoryPosition)) ||
+                                    Number(categoryPosition) < 0
+                                }
+                                className="rounded bg-[#5865f2] px-4 py-2 text-sm font-medium text-white hover:bg-[#4752c4] disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                {isSavingCategory
+                                    ? 'Menyimpan...'
+                                    : editingCategory
+                                        ? 'Simpan perubahan'
+                                        : 'Buat kategori'}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            )}
+
+            {deletingCategory && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+                    <div className="w-full max-w-md space-y-4 rounded-lg border border-[#3f4147] bg-[#232428] p-5 shadow-xl">
+                        <div>
+                            <h2 className="text-lg font-semibold text-white">
+                                Hapus kategori?
+                            </h2>
+
+                            <p className="mt-2 text-sm text-[#b5bac1]">
+                                Kategori{' '}
+                                <span className="font-semibold text-white">
+                                    {deletingCategory.name}
+                                </span>{' '}
+                                akan dihapus. Channel di dalamnya tidak ikut
+                                dihapus, tetapi akan menjadi uncategorized.
+                            </p>
+                        </div>
+
+                        {deleteCategoryMutation.isError && (
+                            <p className="text-sm text-[#ed4245]">
+                                {deleteCategoryMutation.error.message ||
+                                    'Gagal menghapus kategori.'}
+                            </p>
+                        )}
+
+                        <div className="flex justify-end gap-2">
+                            <button
+                                type="button"
+                                disabled={deleteCategoryMutation.isPending}
+                                onClick={() => setDeletingCategory(null)}
+                                className="rounded px-4 py-2 text-sm text-[#dbdee1] hover:bg-[#35373c]"
+                            >
+                                Batal
+                            </button>
+
+                            <button
+                                type="button"
+                                disabled={deleteCategoryMutation.isPending}
+                                onClick={handleDeleteCategory}
+                                className="rounded bg-[#da373c] px-4 py-2 text-sm font-medium text-white hover:bg-[#a1282d] disabled:opacity-50"
+                            >
+                                {deleteCategoryMutation.isPending
+                                    ? 'Menghapus...'
+                                    : 'Hapus kategori'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
 
             <div className="min-w-0 flex-1 overflow-hidden bg-[#18191c]">
                 <Outlet />

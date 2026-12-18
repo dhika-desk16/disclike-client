@@ -219,3 +219,22 @@ export interface CommunityDetail {
     createdAt: string;
     updatedAt: string;
 }
+
+export interface CreateCommunityChannelCategoryRequest {
+    name: string;
+    position?: number;
+}
+
+export interface UpdateCommunityChannelCategoryRequest {
+    name?: string;
+    position?: number;
+}
+
+export interface CommunityChannelCategoryMutationResponse {
+    message: string;
+    category: CommunityChannelCategory;
+}
+
+export interface DeleteCommunityChannelCategoryResponse {
+    message: string;
+}

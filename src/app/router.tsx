@@ -27,7 +27,7 @@ import CommunityVoiceChannelPage from '@/pages/community/CommunityVoiceChannelPa
 import CommunitySettingsPage from '@/pages/community/CommunitySettingsPage';
 import CommunityMembersPage from '@/pages/community/CommunityMembersPage';
 import CommunityInvitationsPage from '@/pages/community/CommunityInvitationsPage';
-// import CommunityRolesPage from '@/pages/community/CommunityRolesPage';
+import CommunityRolesPage from '@/pages/community/CommunityRolesPage';
 import CommunityChannelsPage from '@/pages/community/CommunityChannelsPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import VerifyEmailPage from '@/pages/auth/VerifyEmailPage';
@@ -35,6 +35,7 @@ import ResendVerificationPage from '@/pages/auth/ResendVerificationPage';
 import OAuthCallbackPage from '@/pages/auth/OAuthCallbackPage';
 import CommunityDiscoverPage from '@/pages/community/CommunityDiscoverPage';
 import MyCommunitiesPage from '@/pages/community/MyCommunitiesPage';
+import CommunityChannelCategoriesPage from '@/pages/community/CommunityChannelCategoriesPage';
 
 export const router = createBrowserRouter([
   {
@@ -126,8 +127,12 @@ export const router = createBrowserRouter([
               { path: 'overview', Component: CommunitySettingsPage },
               { path: 'members', Component: CommunityMembersPage },
               { path: 'invitations', Component: CommunityInvitationsPage },
-              // { path: 'roles', Component: CommunityRolesPage },
+              { path: 'roles', Component: CommunityRolesPage },
               { path: 'channels', Component: CommunityChannelsPage },
+              {
+                path: 'channel-categories',
+                Component: CommunityChannelCategoriesPage,
+              },
             ],
           },
         ],

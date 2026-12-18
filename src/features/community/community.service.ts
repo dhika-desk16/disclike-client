@@ -2,21 +2,25 @@ import { api, getApiData } from '@/lib/api';
 
 import type {
     CommunityChannelCategoriesResponse,
+    CommunityChannelCategoryMutationResponse,
     CommunityChannelsResponse,
     CommunityDetail,
     CommunityInvitation,
     CommunityJoinRequestsResponse,
     CommunityMembersResponse,
+    CreateCommunityChannelCategoryRequest,
     CreateCommunityChannelRequest,
     CreateCommunityChannelResponse,
     CreateCommunityRequest,
     CreateInvitationRequest,
     CreateInvitationResponse,
+    DeleteCommunityChannelCategoryResponse,
     JoinCommunityInvitationResponse,
     JoinRequestStatus,
     MeCommunitiesResponse,
     PublicCommunitiesResponse,
     ReviewJoinRequestResponse,
+    UpdateCommunityChannelCategoryRequest,
     UpdateCommunityRequest,
     UpdateCommunityResponse,
 } from './community.types';
@@ -68,6 +72,46 @@ export const communityService = {
     ): Promise<CommunityChannelCategoriesResponse> {
         const response = await api.get(
             `/community/${communityId}/channel-categories`,
+        );
+
+        return getApiData(response);
+    },
+
+
+
+    async createCommunityChannelCategory(
+        communityId: string,
+        payload: CreateCommunityChannelCategoryRequest,
+    ): Promise<CommunityChannelCategoryMutationResponse> {
+        const response = await api.post(
+            `/community/${communityId}/channel-categories`,
+            payload,
+        );
+
+        return getApiData(response);
+    },
+
+
+    async updateCommunityChannelCategory(
+        communityId: string,
+        categoryId: string,
+        payload: UpdateCommunityChannelCategoryRequest,
+    ): Promise<CommunityChannelCategoryMutationResponse> {
+        const response = await api.patch(
+            `/community/${communityId}/channel-categories/${categoryId}`,
+            payload,
+        );
+
+        return getApiData(response);
+    },
+
+
+    async deleteCommunityChannelCategory(
+        communityId: string,
+        categoryId: string,
+    ): Promise<DeleteCommunityChannelCategoryResponse> {
+        const response = await api.delete(
+            `/community/${communityId}/channel-categories/${categoryId}`,
         );
 
         return getApiData(response);
@@ -201,7 +245,7 @@ export const communityService = {
 
         return getApiData(response);
     },
-    
+
     async deleteCommunity(
         communityId: string,
     ): Promise<{ message: string }> {
