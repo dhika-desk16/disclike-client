@@ -48,9 +48,7 @@ export default function HomeLayout() {
             <NavLink to="/profile" className={navClass}>
               Profile
             </NavLink>
-            <NavLink to="/settings" className={navClass}>
-              Settings
-            </NavLink>
+            
           </nav>
 
           <div className="px-4 pb-1 pt-4">

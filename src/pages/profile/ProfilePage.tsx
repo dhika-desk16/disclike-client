@@ -1,10 +1,33 @@
-import { Link } from 'react-router';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router';
 
+import { Button } from '@/components/ui/button';
+import { authService } from '@/features/auth/auth.service';
 import { useAuthStore } from '@/features/auth/auth.store';
 import ProfileCard, { SectionLabel } from '@/features/user/ProfileCard';
 
 export default function ProfilePage() {
+  const navigate = useNavigate();
+
   const user = useAuthStore((state) => state.user);
+  const clearSession = useAuthStore((state) => state.clearSession);
+
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  async function handleLogout() {
+    if (isLoggingOut) return;
+
+    setIsLoggingOut(true);
+
+    try {
+      await authService.logout();
+    } catch (error: unknown) {
+      console.error('Logout request failed:', error);
+    } finally {
+      clearSession();
+      navigate('/login', { replace: true });
+    }
+  }
 
   if (!user) {
     return (
@@ -16,10 +39,10 @@ export default function ProfilePage() {
 
   const joinedDate = user.createdAt
     ? new Intl.DateTimeFormat('id-ID', {
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      }).format(new Date(user.createdAt))
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(new Date(user.createdAt))
     : null;
 
   return (
@@ -61,6 +84,29 @@ export default function ProfilePage() {
             <SectionLabel>Email</SectionLabel>
             <p className="break-all text-sm">{user.email}</p>
           </div>
+        </div>
+      </section>
+
+      {/* Account actions */}
+      <section className="space-y-3 rounded-lg bg-[#2b2d31] p-4">
+        <h2 className="font-semibold text-white">Account Actions</h2>
+
+        <div className="flex items-center justify-between gap-4 rounded-lg bg-[#1e1f22] p-4">
+          <div className="min-w-0 space-y-1">
+            <p className="text-sm font-semibold text-white">Logout</p>
+            <p className="text-xs text-[#949ba4]">
+              Keluar dari akun Anda pada perangkat ini.
+            </p>
+          </div>
+
+          <Button
+            type="button"
+            variant="destructive"
+            onClick={handleLogout}
+            disabled={isLoggingOut}
+          >
+            {isLoggingOut ? 'Sedang keluar...' : 'Logout'}
+          </Button>
         </div>
       </section>
     </div>
