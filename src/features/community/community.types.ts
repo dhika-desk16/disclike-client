@@ -238,3 +238,18 @@ export interface CommunityChannelCategoryMutationResponse {
 export interface DeleteCommunityChannelCategoryResponse {
     message: string;
 }
+
+
+export interface UpdateCommunityChannelRequest {
+    name?: string;
+    description?: string | null;
+    type?: 'text' | 'voice';
+    position?: number;
+    isPrivate?: boolean;
+    categoryId?: string | null;
+}
+
+export interface UpdateCommunityChannelResponse {
+    message: string;
+    channel: CommunityChannel;
+}

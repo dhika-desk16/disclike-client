@@ -8,7 +8,8 @@ import { useCommunityChannels } from '@/features/community/useCommunityChannels'
 import { useCommunityChannelCategories } from '@/features/community/useCommunityChannelCategories';
 import { useCreateCommunityChannel } from '@/features/community/useCreateCommunityChannel';
 
-import type { CreateCommunityChannelRequest } from '@/features/community/community.types';
+import type { CommunityChannel, CreateCommunityChannelRequest, UpdateCommunityChannelRequest } from '@/features/community/community.types';
+import { useUpdateCommunityChannel } from '@/features/community/useUpdateCommunityChannel';
 
 type ChannelFormData = {
     name: string;
@@ -37,6 +38,11 @@ const initialForm: ChannelFormData = {
 export default function CommunityChannelsPage() {
     const { communityId = '' } = useParams();
 
+    const updateMutation = useUpdateCommunityChannel(communityId);
+
+    const [editingChannel, setEditingChannel] =
+        useState<CommunityChannel | null>(null);
+
     const {
         data: channelResponse,
         isLoading: channelsLoading,
@@ -62,7 +68,7 @@ export default function CommunityChannelsPage() {
     const channels = channelResponse?.channels ?? [];
     const categories = categoryResponse?.categories ?? [];
 
-    const isPending = createMutation.isPending;
+    const isPending = createMutation.isPending || updateMutation.isPending;
 
     function handleChange<K extends keyof ChannelFormData>(
         field: K,
@@ -83,7 +89,6 @@ export default function CommunityChannelsPage() {
         setSuccessMessage('');
         createMutation.reset();
     }
-
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
@@ -91,27 +96,68 @@ export default function CommunityChannelsPage() {
 
         if (!name) return;
 
-        const payload: CreateCommunityChannelRequest = {
-            name,
-            description: form.description.trim() || undefined,
-            type: form.type,
-            position: form.position,
-            isPrivate: form.isPrivate,
-            categoryId: form.categoryId || null,
-        };
-
         setSuccessMessage('');
 
         try {
-            const result = await createMutation.mutateAsync(payload);
+            if (editingChannel) {
+                const payload: UpdateCommunityChannelRequest = {
+                    name,
+                    description: form.description.trim() || null,
+                    type: form.type,
+                    position: form.position,
+                    isPrivate: form.isPrivate,
+                };
 
-            setSuccessMessage(
-                `Channel "${result.channel.name}" berhasil dibuat.`,
-            );
+                const result = await updateMutation.mutateAsync({
+                    channelId: editingChannel.id,
+                    payload,
+                });
+
+                setSuccessMessage(
+                    `Channel "${result.channel.name}" berhasil diperbarui.`,
+                );
+            } else {
+                const payload: CreateCommunityChannelRequest = {
+                    name,
+                    description: form.description.trim() || undefined,
+                    type: form.type,
+                    position: form.position,
+                    isPrivate: form.isPrivate,
+                    categoryId: form.categoryId || null,
+                };
+
+                const result = await createMutation.mutateAsync(payload);
+
+                setSuccessMessage(
+                    `Channel "${result.channel.name}" berhasil dibuat.`,
+                );
+            }
 
             setForm(initialForm);
+            setEditingChannel(null);
             setShowForm(false);
-        } catch { /* empty */ }
+        } catch {
+            // Error ditampilkan melalui mutation state.
+        }
+    }
+
+    function handleEdit(channel: CommunityChannel) {
+        setEditingChannel(channel);
+
+        setForm({
+            name: channel.name,
+            description: channel.description ?? '',
+            type: channel.type,
+            position: channel.position,
+            isPrivate: channel.isPrivate,
+            categoryId: channel.categoryId ?? '',
+        });
+
+        setShowForm(true);
+        setSuccessMessage('');
+
+        createMutation.reset();
+        updateMutation.reset();
     }
 
     return (
@@ -151,7 +197,7 @@ export default function CommunityChannelsPage() {
                         className="space-y-5 rounded-lg bg-[#2b2d31] p-5"
                     >
                         <h2 className="font-semibold text-white">
-                            Buat Channel Baru
+                            {editingChannel ? 'Edit Channel' : 'Buat Channel Baru'}
                         </h2>
 
                         <div className="space-y-2">
@@ -306,12 +352,17 @@ export default function CommunityChannelsPage() {
                                 Batal
                             </button>
 
+
                             <button
                                 type="submit"
                                 disabled={isPending || !form.name.trim()}
                                 className="rounded bg-[#5865f2] px-5 py-2 text-sm font-medium text-white transition hover:bg-[#4752c4] disabled:cursor-not-allowed disabled:opacity-50"
                             >
-                                {isPending ? 'Membuat...' : 'Buat Channel'}
+                                {isPending
+                                    ? 'Menyimpan...'
+                                    : editingChannel
+                                        ? 'Simpan Perubahan'
+                                        : 'Buat Channel'}
                             </button>
                         </div>
                     </form>
@@ -357,6 +408,7 @@ export default function CommunityChannelsPage() {
                                         <th className="px-4 py-3">Kategori</th>
                                         <th className="px-4 py-3">Akses</th>
                                         <th className="px-4 py-3">Posisi</th>
+                                        <th className="px-4 py-3">Aksi</th>
                                     </tr>
                                 </thead>
 
@@ -385,6 +437,15 @@ export default function CommunityChannelsPage() {
                                                 </td>
                                                 <td className="px-4 py-3 tabular-nums">
                                                     {channel.position}
+                                                </td>
+                                                <td className="px-4 py-3 tabular-nums">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleEdit(channel)}
+                                                        className="rounded px-3 py-1.5 text-xs font-medium text-[#b5bac1] hover:bg-[#3f4147] hover:text-white"
+                                                    >
+                                                        Edit
+                                                    </button>
                                                 </td>
                                             </tr>
                                         );

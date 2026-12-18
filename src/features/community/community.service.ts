@@ -21,6 +21,8 @@ import type {
     PublicCommunitiesResponse,
     ReviewJoinRequestResponse,
     UpdateCommunityChannelCategoryRequest,
+    UpdateCommunityChannelRequest,
+    UpdateCommunityChannelResponse,
     UpdateCommunityRequest,
     UpdateCommunityResponse,
 } from './community.types';
@@ -143,6 +145,18 @@ export const communityService = {
     ): Promise<CreateCommunityChannelResponse> {
         const response = await api.post(
             `/community/${communityId}/channels`,
+            payload,
+        );
+
+        return getApiData(response);
+    },
+    async updateCommunityChannel(
+        communityId: string,
+        channelId: string,
+        payload: UpdateCommunityChannelRequest,
+    ): Promise<UpdateCommunityChannelResponse> {
+        const response = await api.patch(
+            `/community/${communityId}/channels/${channelId}`,
             payload,
         );
 
