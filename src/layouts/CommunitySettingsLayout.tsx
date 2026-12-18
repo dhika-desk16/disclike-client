@@ -68,9 +68,6 @@ export default function CommunitySettingsLayout() {
             Invitations
           </NavLink>
 
-          <NavLink to={`${base}/settings/roles`} className={navClass}>
-            Roles
-          </NavLink>
 
           <NavLink to={`${base}/settings/channels`} className={navClass}>
             Channels

@@ -233,18 +233,6 @@ export default function CommunitySettingsPage() {
           </div>
         </form>
 
-        <section className="space-y-2 rounded-lg border border-[#f23f43]/40 bg-[#f23f43]/5 p-4">
-          <h2 className="text-xs font-bold uppercase tracking-wide text-[#f23f43]">
-            Danger Zone
-          </h2>
-
-          <p className="text-sm text-[#b5bac1]">
-            Penghapusan komunitas bersifat permanen. Seluruh channel,
-            pesan, anggota, dan data terkait akan ikut dihapus.
-            Pemilik komunitas dapat menggunakan tombol Delete Community
-            pada sidebar.
-          </p>
-        </section>
       </div>
     </div>
   );

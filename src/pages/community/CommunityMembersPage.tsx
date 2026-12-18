@@ -459,7 +459,7 @@ export default function CommunityMembersPage() {
 
             {normalizedSearch.length < 2 && (
               <p className="text-xs text-[#949ba4]">
-                Masukkan minimal 2 karakter untuk mencari anggota komunitas.
+                Masukkan.
               </p>
             )}
 

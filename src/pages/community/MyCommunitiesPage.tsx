@@ -17,9 +17,8 @@ function CommunityCard({
 }) {
     return (
         <article className="flex flex-col overflow-hidden rounded-lg bg-[#2b2d31]">
-            <div className="h-2 bg-[#5865f2]" />
 
-            <div className="flex flex-1 flex-col p-4">
+            <div className="flex flex-1 flex-col mt-4 p-4">
                 <div className="flex items-start gap-3">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#5865f2] text-lg font-bold text-white">
                         {community.iconUrl ? (

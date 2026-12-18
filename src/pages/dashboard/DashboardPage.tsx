@@ -192,7 +192,7 @@ export default function DashboardPage() {
         </section>
       </div>
 
-      <aside className="hidden w-60 shrink-0 border-l border-[#1f2023] bg-[#101113] p-4 xl:block">
+      {/* <aside className="hidden w-60 shrink-0 border-l border-[#1f2023] bg-[#101113] p-4 xl:block">
         <p className="text-xs font-bold uppercase tracking-wide text-[#b5bac1]">
           Active Now
         </p>
@@ -200,7 +200,7 @@ export default function DashboardPage() {
         <p className="mt-2 text-sm text-[#949ba4]">
           Teman yang sedang aktif.
         </p>
-      </aside>
+      </aside> */}
     </div>
   );
 }
