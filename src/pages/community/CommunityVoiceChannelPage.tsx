@@ -21,6 +21,7 @@ import {
   Send,
   ScreenShare,
   ScreenShareOff,
+  ArrowLeft,
 } from 'lucide-react';
 import { ConnectionState, Track } from 'livekit-client';
 
@@ -45,8 +46,8 @@ type TrackRef = ReturnType<typeof useTracks>[number];
 function gridClass(count: number) {
   if (count <= 1) return 'grid-cols-1 max-w-3xl';
   if (count === 2) return 'grid-cols-1 md:grid-cols-2 max-w-5xl';
-  if (count <= 4) return 'grid-cols-2 max-w-5xl';
-  return 'grid-cols-2 lg:grid-cols-3 max-w-6xl';
+  if (count <= 4) return 'grid-cols-1 sm:grid-cols-2 max-w-5xl';
+  return 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 max-w-6xl';
 }
 
 function ParticipantTile({
@@ -78,7 +79,7 @@ function ParticipantTile({
       ) : (
         <div className="flex h-full items-center justify-center">
           <div
-            className={`flex h-20 w-20 items-center justify-center rounded-full text-3xl font-semibold text-white transition-shadow ${isSpeaking ? 'ring-4 ring-[#3ba55d]' : ''
+            className={`flex h-14 w-14 items-center justify-center rounded-full text-2xl font-semibold text-white transition-shadow sm:h-20 sm:w-20 sm:text-3xl ${isSpeaking ? 'ring-4 ring-[#3ba55d]' : ''
               }`}
             style={{ backgroundColor: avatarColor(participant.identity) }}
           >
@@ -86,7 +87,7 @@ function ParticipantTile({
           </div>
         </div>
       )}
-      <div className="absolute bottom-2 left-2 flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded bg-black/60 px-2 py-1 text-sm font-medium text-white">
+      <div className="absolute bottom-2 left-2 flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded bg-black/60 px-2 py-1 text-xs font-medium text-white sm:text-sm">
         {!micOn && <MicOff size={14} className="shrink-0 text-[#f23f43]" />}
         <span className="truncate">
           {displayName}
@@ -120,7 +121,7 @@ function ScreenShareTile({
         </div>
       )}
 
-      <div className="absolute bottom-2 left-2 flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded bg-black/60 px-2 py-1 text-sm font-medium text-white">
+      <div className="absolute bottom-2 left-2 flex max-w-[calc(100%-1rem)] items-center gap-1.5 rounded bg-black/60 px-2 py-1 text-xs font-medium text-white sm:text-sm">
         <ScreenShare size={14} className="shrink-0 text-[#3ba55d]" />
         <span className="truncate">
           {isLocal
@@ -139,6 +140,7 @@ function ControlButton({
   off,
   active,
   danger,
+  className = '',
   children,
 }: {
   title: string;
@@ -147,6 +149,7 @@ function ControlButton({
   off?: boolean;
   active?: boolean;
   danger?: boolean;
+  className?: string;
   children: React.ReactNode;
 }) {
   const color = danger
@@ -164,7 +167,7 @@ function ControlButton({
       aria-label={title}
       onClick={onClick}
       disabled={disabled}
-      className={`flex h-12 w-12 items-center justify-center rounded-full transition disabled:cursor-not-allowed disabled:opacity-50 ${color}`}
+      className={`flex h-11 w-11 items-center justify-center rounded-full transition disabled:cursor-not-allowed disabled:opacity-50 sm:h-12 sm:w-12 ${color} ${className}`}
     >
       {children}
     </button>
@@ -172,7 +175,7 @@ function ControlButton({
 }
 
 /* ---------- chat voice channel ---------- */
-function VoiceChannelChat() {
+function VoiceChannelChat({ onClose }: { onClose?: () => void }) {
   const { chatMessages, send, isSending } = useChat();
   const { localParticipant } = useLocalParticipant();
 
@@ -204,8 +207,19 @@ function VoiceChannelChat() {
   };
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col border-l border-[#1f2023] bg-[#18191c]">
-      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-[#1f2023] px-4 shadow-sm">
+    <div className="flex h-full min-h-0 w-full flex-col bg-[#18191c] md:border-l md:border-[#1f2023]">
+      <header className="flex h-12 shrink-0 items-center gap-2 border-b border-[#1f2023] px-3 shadow-sm md:px-4">
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            title="Kembali"
+            aria-label="Tutup chat"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded text-[#b5bac1] transition hover:bg-[#35373c] hover:text-white md:hidden"
+          >
+            <ArrowLeft size={18} />
+          </button>
+        )}
         <MessageSquare size={18} className="shrink-0 text-[#80848e]" />
         <span className="truncate text-[15px] font-semibold text-white">
           Chat
@@ -214,7 +228,7 @@ function VoiceChannelChat() {
 
       <div
         ref={listRef}
-        className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3 [scrollbar-color:#1a1b1e_#2b2d31] [scrollbar-width:thin]"
+        className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-3 md:px-4 [scrollbar-color:#1a1b1e_#2b2d31] [scrollbar-width:thin]"
       >
         {chatMessages.length === 0 && (
           <p className="py-6 text-center text-sm text-[#949ba4]">
@@ -263,14 +277,17 @@ function VoiceChannelChat() {
         <p className="px-4 pb-1 text-xs text-[#f23f43]">{sendError}</p>
       )}
 
-      <form onSubmit={handleSubmit} className="shrink-0 px-4 pb-5 pt-2">
+      <form
+        onSubmit={handleSubmit}
+        className="shrink-0 px-3 pb-4 pt-2 md:px-4 md:pb-5"
+      >
         <div className="flex items-center gap-2 rounded-lg bg-[#383a40] px-3">
           <input
             value={text}
             maxLength={1000}
             onChange={(event) => setText(event.target.value)}
             placeholder="Kirim pesan"
-            className="min-w-0 flex-1 bg-transparent py-2.5 text-[15px] text-[#dbdee1] outline-none placeholder:text-[#6d6f78]"
+            className="min-w-0 flex-1 bg-transparent py-2.5 text-base text-[#dbdee1] outline-none placeholder:text-[#6d6f78] md:text-[15px]"
           />
 
           <button
@@ -290,8 +307,10 @@ function VoiceChannelChat() {
 
 function VoiceRoomContent({
   onLeave,
+  onToggleChat,
 }: {
   onLeave: () => void;
+  onToggleChat: () => void;
 }) {
   const cameraTracks = useTracks([
     {
@@ -387,7 +406,7 @@ function VoiceRoomContent({
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col bg-[#101113]">
-      <header className="flex h-12 shrink-0 items-center justify-between border-b border-[#1f2023] bg-[#18191c] px-4 shadow-sm">
+      <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-[#1f2023] bg-[#18191c] px-3 shadow-sm md:px-4">
         <div className="flex min-w-0 items-center gap-2">
           <Volume2 size={20} className="shrink-0 text-[#80848e]" />
           <span className="truncate text-[15px] font-semibold text-white">
@@ -395,9 +414,10 @@ function VoiceRoomContent({
           </span>
         </div>
 
-        <span className="flex items-center gap-1.5 text-xs text-[#b5bac1]">
+        <span className="flex shrink-0 items-center gap-1.5 text-xs text-[#b5bac1]">
           <Users size={14} />
-          {participants.length} peserta
+          {participants.length}
+          <span className="hidden sm:inline">peserta</span>
         </span>
       </header>
 
@@ -411,10 +431,10 @@ function VoiceRoomContent({
       )}
 
       {hasScreenShare ? (
-        <div className="flex min-h-0 flex-1 flex-col gap-3 p-4">
+        <div className="flex min-h-0 flex-1 flex-col gap-2 p-2 sm:gap-3 sm:p-4">
           {/* Stage: layar yang dibagikan */}
           <div
-            className={`grid min-h-0 flex-1 auto-rows-fr gap-3 ${screenTracks.length > 1 ? 'md:grid-cols-2' : 'grid-cols-1'
+            className={`grid min-h-0 flex-1 auto-rows-fr gap-2 sm:gap-3 ${screenTracks.length > 1 ? 'md:grid-cols-2' : 'grid-cols-1'
               }`}
           >
             {screenTracks.map((trackRef) => (
@@ -429,11 +449,11 @@ function VoiceRoomContent({
           </div>
 
           {/* Strip peserta */}
-          <div className="flex shrink-0 gap-3 overflow-x-auto pb-1 [scrollbar-color:#1a1b1e_#2b2d31] [scrollbar-width:thin]">
+          <div className="flex shrink-0 gap-2 overflow-x-auto pb-1 sm:gap-3 [scrollbar-color:#1a1b1e_#2b2d31] [scrollbar-width:thin]">
             {cameraTracks.map((trackRef) => (
               <div
                 key={`${trackRef.participant.identity}-${trackRef.source}`}
-                className="w-44 shrink-0"
+                className="w-32 shrink-0 sm:w-44"
               >
                 <ParticipantTile
                   trackRef={trackRef}
@@ -446,8 +466,11 @@ function VoiceRoomContent({
           </div>
         </div>
       ) : (
-        <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto p-4 [scrollbar-color:#1a1b1e_#2b2d31] [scrollbar-width:thin]">
-          <div className={`grid w-full gap-3 ${gridClass(cameraTracks.length)}`}>
+        // m-auto (bukan items-center) supaya konten tidak terpotong di atas saat overflow
+        <div className="flex min-h-0 flex-1 overflow-y-auto p-2 sm:p-4 [scrollbar-color:#1a1b1e_#2b2d31] [scrollbar-width:thin]">
+          <div
+            className={`m-auto grid w-full gap-2 sm:gap-3 ${gridClass(cameraTracks.length)}`}
+          >
             {cameraTracks.map((trackRef) => (
               <ParticipantTile
                 key={`${trackRef.participant.identity}-${trackRef.source}`}
@@ -461,7 +484,7 @@ function VoiceRoomContent({
         </div>
       )}
 
-      <footer className="flex shrink-0 flex-col items-center gap-3 px-4 pb-5 pt-3">
+      <footer className="flex shrink-0 flex-col items-center gap-3 px-3 pb-4 pt-3 sm:px-4 sm:pb-5">
         {errorMessage && (
           <p
             role="alert"
@@ -471,7 +494,7 @@ function VoiceRoomContent({
           </p>
         )}
 
-        <div className="flex items-center justify-center gap-3">
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
           <ControlButton
             title={isMicrophoneEnabled ? 'Matikan Mic' : 'Nyalakan Mic'}
             onClick={toggleMicrophone}
@@ -507,6 +530,15 @@ function VoiceRoomContent({
             </ControlButton>
           )}
 
+          {/* Hanya mobile: di desktop chat sudah tampil sebagai sidebar */}
+          <ControlButton
+            title="Buka Chat"
+            onClick={onToggleChat}
+            className="md:hidden"
+          >
+            <MessageSquare size={20} />
+          </ControlButton>
+
           <ControlButton title="Keluar" onClick={onLeave} danger>
             <PhoneOff size={20} />
           </ControlButton>
@@ -524,6 +556,8 @@ export default function CommunityVoiceChannelPage() {
 
   const { session, connectionState, isJoining, error, join, leave } =
     useVoiceSession();
+
+  const [chatOpen, setChatOpen] = useState(false);
 
   const isHere =
     !!session &&
@@ -543,7 +577,7 @@ export default function CommunityVoiceChannelPage() {
 
   if (!communityId || !channelId) {
     return (
-      <div className="flex h-full min-h-[560px] items-center justify-center bg-[#18191c] text-sm text-[#f23f43]">
+      <div className="flex h-full items-center justify-center bg-[#18191c] p-4 text-center text-sm text-[#f23f43] md:min-h-[560px]">
         Community atau channel tidak ditemukan.
       </div>
     );
@@ -551,7 +585,7 @@ export default function CommunityVoiceChannelPage() {
 
   if (connecting) {
     return (
-      <div className="flex h-full min-h-[560px] items-center justify-center bg-[#18191c] text-sm text-[#949ba4]">
+      <div className="flex h-full items-center justify-center bg-[#18191c] p-4 text-center text-sm text-[#949ba4] md:min-h-[560px]">
         Menyambungkan ke voice channel...
       </div>
     );
@@ -559,13 +593,23 @@ export default function CommunityVoiceChannelPage() {
 
   if (inRoom) {
     return (
-      <div className="flex h-full min-h-[560px] overflow-hidden">
+      <div className="relative flex h-full overflow-hidden md:min-h-[560px]">
         <div className="flex min-w-0 flex-1">
-          <VoiceRoomContent onLeave={() => void leave()} />
+          <VoiceRoomContent
+            onLeave={() => {
+              setChatOpen(false);
+              void leave();
+            }}
+            onToggleChat={() => setChatOpen((value) => !value)}
+          />
         </div>
 
-        <aside className="w-80 shrink-0">
-          <VoiceChannelChat />
+        {/* Mobile: overlay layar penuh. Desktop: sidebar tetap */}
+        <aside
+          className={`${chatOpen ? 'flex' : 'hidden'
+            } fixed inset-0 z-40 bg-[#18191c] md:static md:z-auto md:flex md:w-72 md:shrink-0 lg:w-80`}
+        >
+          <VoiceChannelChat onClose={() => setChatOpen(false)} />
         </aside>
       </div>
     );
@@ -574,7 +618,7 @@ export default function CommunityVoiceChannelPage() {
   const inOtherChannel = !!session && !isHere;
 
   return (
-    <div className="flex h-full min-h-[560px] flex-col bg-[#18191c]">
+    <div className="flex h-full flex-col bg-[#18191c] md:min-h-[560px]">
       <header className="flex h-12 shrink-0 items-center gap-2 border-b border-[#1f2023] px-4 shadow-sm">
         <Volume2 size={20} className="text-[#80848e]" />
         <span className="text-[15px] font-semibold text-white">
@@ -582,12 +626,12 @@ export default function CommunityVoiceChannelPage() {
         </span>
       </header>
 
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 px-4 text-center">
+      <div className="flex flex-1 flex-col items-center justify-center gap-3 overflow-y-auto px-4 py-6 text-center">
         <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#2b2d31] text-[#80848e]">
           <Volume2 size={36} />
         </div>
 
-        <h1 className="text-2xl font-bold text-white">
+        <h1 className="text-xl font-bold text-white sm:text-2xl">
           Voice Channel
         </h1>
 
@@ -613,7 +657,10 @@ export default function CommunityVoiceChannelPage() {
 
         <button
           type="button"
-          onClick={() => void join(communityId, channelId)}
+          onClick={() => {
+            setChatOpen(false);
+            void join(communityId, channelId);
+          }}
           className="mt-2 rounded bg-[#248046] px-6 py-2.5 text-sm font-medium text-white transition hover:bg-[#1a6334]"
         >
           {error ? 'Coba Lagi' : 'Bergabung Suara'}
