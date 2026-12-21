@@ -65,16 +65,11 @@ npm run preview
 
 ## Screenshot Tampilan Website
 
-![Splash Page](src/assets/hero.png)  
-*Splash page Disclike dengan logo "D" besar dan teks "Memeriksa sesi login..."*
-
-**Tampilan Aplikasi (Dark Mode):**
-
-- Sidebar navigasi kiri dengan icon dan judul "Disclike"
-- Tema warna primer biru `#5865f2` dengan latar gelap `#1e1f22`
-- Tombol dan input dengan radius sudut dan bayangan halus
-- Anturasi halus menggunakan Tailwind CSS dan tw-animate-css
-- Layout yang responsif yang menyesuaikan diri pada lebar layar berbeda
-
 ![Dashboard View](src/assets/hero.png)  
 *Dashboard menampilkan daftar komunitas dengan saluran teks dan opsi saluran suara, beserta kartu anggota dan pengaturan.*
+<img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/fd31f374-32ac-446c-8cd0-ee81369a0f3e" />
+<img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/210aa873-3d30-4643-91a3-20f925d54cae" />
+<img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/079c2b64-67e9-42f2-b65d-212695f51bda" />
+
+
+
