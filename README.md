@@ -1,75 +1,80 @@
-# React + TypeScript + Vite
+# Disclike
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A real-time social platform built with React + TypeScript + Vite, featuring communities, direct messaging, friendships, and voice chat.
 
-Currently, two official plugins are available:
+## Deskripsi Singkat Proyek
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+**Disclike** adalah aplikasi web yang menawarkan pengalaman mirip Discord dengan fitur komunitas, saluran teks & suara, pesan langsung, serta fitur teman. Frontend dibangun menggunakan React 19 dengan TypeScript, Vite, Tailwind CSS, dan integrasi LiveKit untuk voice chat serta Socket.io untuk event real-time.
 
-## React Compiler
+Aplikasi ini mencakup autentikasi pengguna, pengelolaan profil, sistem komunitas, direkt messaging, notifikasi, dan antarmuka yang responsif untuk desktop serta mobile.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Fitur-Fitur Utama
 
-## Expanding the ESLint configuration
+- **Authentication**: Login/register dengan email/password dan OAuth (Google, GitHub)
+- **User Profile**: Edit dan kelola informasi profil pengguna
+- **Community System**: Buat/bergabung komunitas dengan saluran teks dan suara
+- **Direct Messaging**: Chat satu-satu dengan pengguna lain
+- **Friends System**: Tambah dan kelola daftar teman
+- **Notifications**: Sistem notifikasi real-time
+- **Voice Chat**: Saluran voice terintegrasi menggunakan LiveKit
+- **Real-time Events**: Integrasi Socket.io untuk pembaruan live
+- **State Management**: Tanstack Query untuk data fetching, Zustand untuk state lokal
+- **Responsive Design**: Antarmuka yang berjalan pada desktop dan mobile
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Cara Menjalankan Website (Setup)
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### 1. Install Dependencies
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+# atau
+pnpm install
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+### 2. Setup Environment Variables
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Salin file `.env.local` dan sesuaikan variabel API base URL:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```env
+VITE_API_BASE_URL=http://localhost:3000/api/v1
 ```
+
+Pastikan server backend (`disclike-platform`) sedang berjalan di port 3000 untuk API dan Socket.io events.
+
+### 3. Development Mode
+
+```bash
+npm run dev
+```
+
+Aplikasi akan berjalan di `http://localhost:5173` (default Vite development server).
+
+### 4. Build for Production
+
+```bash
+npm run build
+```
+
+Output build akan disimpan ke direktori `dist/`.
+
+### 5. Preview Build
+
+```bash
+npm run preview
+```
+
+## Screenshot Tampilan Website
+
+![Splash Page](src/assets/hero.png)  
+*Splash page Disclike dengan logo "D" besar dan teks "Memeriksa sesi login..."*
+
+**Tampilan Aplikasi (Dark Mode):**
+
+- Sidebar navigasi kiri dengan icon dan judul "Disclike"
+- Tema warna primer biru `#5865f2` dengan latar gelap `#1e1f22`
+- Tombol dan input dengan radius sudut dan bayangan halus
+- Anturasi halus menggunakan Tailwind CSS dan tw-animate-css
+- Layout yang responsif yang menyesuaikan diri pada lebar layar berbeda
+
+![Dashboard View](src/assets/hero.png)  
+*Dashboard menampilkan daftar komunitas dengan saluran teks dan opsi saluran suara, beserta kartu anggota dan pengaturan.*
