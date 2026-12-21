@@ -64,18 +64,26 @@ npm run preview
 ```
 
 ## Screenshot Tampilan Website
-
-![Dashboard View](src/assets/hero.png)  
-*Dashboard menampilkan daftar komunitas dengan saluran teks dan opsi saluran suara, beserta kartu anggota dan pengaturan.*
+*Dashboard*
 <img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/fd31f374-32ac-446c-8cd0-ee81369a0f3e" />
+*Dashboard menampilkan daftar komunitas dengan saluran teks dan opsi saluran suara, beserta kartu anggota dan pengaturan.*
+*Profile*
 <img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/0e8c2177-bc6b-4b21-b5b8-8be3d3d47f1c" />
+*Notifications*
 <img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/943f87cb-6424-400e-9618-f24a4391b740" />
+*Friends*
 <img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/9533f613-1547-45c4-a29d-467252011ad2" />
+*Voice Channel - Community*
 <img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/f6d609dc-222f-49eb-bedf-0ee82b5707c8" />
+*Invitation Community*
 <img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/ded46860-a7cd-4c2f-8a74-29b6d0561c21" />
+*Discover - Jelajahi Komunitas*
 <img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/aeca6a25-3e12-4b80-a2e4-b5936873efd4" />
+*Direct Message*
 <img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/241e085f-fe67-45f1-9543-9385bc33df1a" />
+*Text Channel - Community*
 <img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/210aa873-3d30-4643-91a3-20f925d54cae" />
+
 <img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/079c2b64-67e9-42f2-b65d-212695f51bda" />
 
 
