@@ -2,6 +2,9 @@ import { Link } from 'react-router';
 
 import { useAuthStore } from '@/features/auth/auth.store';
 import { useMeCommunities } from '@/features/community/useMeCommunities';
+import NotificationsPage from '../notifications/NotificationsPage';
+import { getApiErrorMessage } from '@/lib/api';
+import { useDirectConversations } from '@/features/direct-message/useDirectMessages';
 
 type CommunityItemProps = {
   id: string;
@@ -38,6 +41,8 @@ function CommunityItem({ id, name, description, iconUrl }: CommunityItemProps) {
 
 export default function DashboardPage() {
   const user = useAuthStore((state) => state.user);
+  const conversationsQuery = useDirectConversations();
+  const conversations = conversationsQuery.data ?? [];
 
   const {
     data,
@@ -158,37 +163,120 @@ export default function DashboardPage() {
             )}
           </section>
 
-          <section className="space-y-2 rounded-lg bg-[#141518] border-[0.5px] border-[#2b2d31] p-4">
+
+          <section className="space-y-3 rounded-lg border-[0.5px] border-[#2b2d31] bg-[#141518] p-4">
             <div className="flex items-center justify-between">
               <h2 className="text-xs font-bold uppercase tracking-wide text-[#b5bac1]">
                 Pesan Terbaru
               </h2>
 
-              <Link to="/dm" className="text-xs text-[#00a8fc] hover:underline">
+              <Link
+                to="/dm"
+                className="text-xs font-medium text-[#00a8fc] hover:underline"
+              >
                 Buka DM
               </Link>
             </div>
 
-            <p className="text-sm text-[#949ba4]">
-              Fitur pesan langsung akan diintegrasikan berikutnya.
-            </p>
+            {conversationsQuery.isLoading && (
+              <p className="py-4 text-center text-sm text-[#949ba4]">
+                Memuat percakapan...
+              </p>
+            )}
+
+            {conversationsQuery.isError && (
+              <div className="space-y-2">
+                <p className="text-sm text-[#f23f43]">
+                  {getApiErrorMessage(
+                    conversationsQuery.error,
+                    'Gagal memuat pesan terbaru.',
+                  )}
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => conversationsQuery.refetch()}
+                  className="text-xs text-[#a5acf7] hover:underline"
+                >
+                  Coba lagi
+                </button>
+              </div>
+            )}
+
+            {!conversationsQuery.isLoading &&
+              !conversationsQuery.isError &&
+              conversations.length === 0 && (
+                <div className="rounded-lg border border-dashed border-[#4e5058] p-5 text-center">
+                  <p className="text-sm font-medium text-[#dbdee1]">
+                    Belum ada percakapan.
+                  </p>
+
+                  <p className="mt-1 text-xs text-[#949ba4]">
+                    Mulai percakapan dengan teman Anda.
+                  </p>
+
+                  <Link
+                    to="/friends"
+                    className="mt-3 inline-block rounded bg-[#5865f2] px-4 py-1.5 text-xs font-medium text-white transition hover:bg-[#4752c4]"
+                  >
+                    Cari teman
+                  </Link>
+                </div>
+              )}
+
+            {!conversationsQuery.isLoading &&
+              !conversationsQuery.isError &&
+              conversations.length > 0 && (
+                <div className="space-y-1">
+                  {conversations.slice(0, 5).map((conversation) => {
+                    const participant = conversation.participant;
+
+                    return (
+                      <Link
+                        key={conversation.id}
+                        to={`/dm/${conversation.id}`}
+                        className="group flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-[#2b2d31]"
+                      >
+                        <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#404249] text-sm font-semibold text-white">
+                          {participant.avatarUrl ? (
+                            <img
+                              src={participant.avatarUrl}
+                              alt={participant.displayName}
+                              className="size-full object-cover"
+                            />
+                          ) : (
+                            participant.displayName.charAt(0).toUpperCase()
+                          )}
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-semibold text-[#dbdee1] group-hover:text-white">
+                            {participant.displayName}
+                          </p>
+
+                          <p className="truncate text-xs text-[#949ba4]">
+                            {conversation.latestMessage?.content ??
+                              'Mulai percakapan'}
+                          </p>
+                        </div>
+
+                        <span className="shrink-0 text-xs text-[#6d6f78]">
+                          <span className="sr-only">Buka percakapan</span>
+                       
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
           </section>
+
         </div>
 
         <section className="space-y-2 rounded-lg bg-[#141518] border-[0.5px] border-[#2b2d31] p-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold uppercase tracking-wide text-[#b5bac1]">
-              Notifikasi Terbaru
-            </h2>
-
-            <Link to="/notifications" className="text-xs text-[#00a8fc] hover:underline">
-              Lihat semua
-            </Link>
+            <NotificationsPage />
           </div>
-
-          <p className="text-sm text-[#949ba4]">
-            Notifikasi akan ditampilkan di sini.
-          </p>
         </section>
       </div>
 
