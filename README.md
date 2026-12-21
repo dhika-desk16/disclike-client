@@ -74,7 +74,7 @@ npm run preview
 <img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/f6d609dc-222f-49eb-bedf-0ee82b5707c8" />
 <img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/ded46860-a7cd-4c2f-8a74-29b6d0561c21" />
 <img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/aeca6a25-3e12-4b80-a2e4-b5936873efd4" />
-
+<img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/241e085f-fe67-45f1-9543-9385bc33df1a" />
 <img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/210aa873-3d30-4643-91a3-20f925d54cae" />
 <img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/079c2b64-67e9-42f2-b65d-212695f51bda" />
 
