@@ -68,6 +68,13 @@ npm run preview
 ![Dashboard View](src/assets/hero.png)  
 *Dashboard menampilkan daftar komunitas dengan saluran teks dan opsi saluran suara, beserta kartu anggota dan pengaturan.*
 <img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/fd31f374-32ac-446c-8cd0-ee81369a0f3e" />
+<img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/0e8c2177-bc6b-4b21-b5b8-8be3d3d47f1c" />
+<img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/943f87cb-6424-400e-9618-f24a4391b740" />
+<img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/9533f613-1547-45c4-a29d-467252011ad2" />
+<img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/f6d609dc-222f-49eb-bedf-0ee82b5707c8" />
+<img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/ded46860-a7cd-4c2f-8a74-29b6d0561c21" />
+<img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/aeca6a25-3e12-4b80-a2e4-b5936873efd4" />
+
 <img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/210aa873-3d30-4643-91a3-20f925d54cae" />
 <img width="1918" height="956" alt="image" src="https://github.com/user-attachments/assets/079c2b64-67e9-42f2-b65d-212695f51bda" />
 
