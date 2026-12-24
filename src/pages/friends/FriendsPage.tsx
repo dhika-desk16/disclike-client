@@ -21,6 +21,7 @@ import type {
 import { getApiErrorMessage } from '@/lib/api';
 import { useUserSearch } from '@/features/user/useUserSearch';
 import { useCreateConversation } from '@/features/direct-message/useDirectMessages';
+import { usePresence } from '@/features/precense/usePresence';
 
 const tabs = [
   { key: 'online', label: 'Online' },
@@ -257,6 +258,8 @@ export default function FriendsPage() {
   const navigate = useNavigate();
   const createConversation = useCreateConversation();
 
+  const { onlineUserIds, isPresenceConnected } = usePresence();
+
   const isMutating =
     createConversation.isPending ||
     sendRequest.isPending ||
@@ -310,6 +313,12 @@ export default function FriendsPage() {
         : blockedQuery.error;
 
   const searchLength = searchKeyword.trim().length;
+
+  const onlineFriends = friends.filter((friendship) => {
+    const user = getOtherUser(friendship, currentUserId);
+
+    return user !== null && onlineUserIds.has(user.id);
+  });
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col text-[#dbdee1]">
@@ -375,12 +384,50 @@ export default function FriendsPage() {
           {tab === 'online' && (
             <section className="space-y-3">
               <SectionHeader title="Online Friends" />
-              <EmptyState>
-                Status online belum tersedia karena backend belum menyediakan
-                endpoint presence.
-                <br />
-                Gunakan tab All untuk melihat seluruh teman.
-              </EmptyState>
+
+              {!isPresenceConnected ? (
+                <EmptyState>
+                  Menghubungkan ke layanan status online...
+                </EmptyState>
+              ) : friendsQuery.isLoading ? (
+                <SkeletonRows />
+              ) : friendsQuery.isError ? (
+                <EmptyState>
+                  Gagal memuat daftar teman. Silakan coba lagi.
+                  <button
+                    type="button"
+                    onClick={() => friendsQuery.refetch()}
+                    className="mt-2 block w-full text-center text-xs text-[#a5acf7] hover:underline"
+                  >
+                    Coba lagi
+                  </button>
+                </EmptyState>
+              ) : onlineFriends.length > 0 ? (
+                <>
+                  <SectionHeader
+                    title="Online Now"
+                    count={onlineFriends.length}
+                  />
+
+                  <Card>
+                    {onlineFriends.map((friendship) => {
+                      const user = getOtherUser(friendship, currentUserId);
+
+                      if (!user) return null;
+
+                      return (
+                        <Row key={friendship.id} user={user}>
+                          <Badge tone="green">Online</Badge>
+                        </Row>
+                      );
+                    })}
+                  </Card>
+                </>
+              ) : (
+                <EmptyState>
+                  Tidak ada teman yang sedang online.
+                </EmptyState>
+              )}
             </section>
           )}
 

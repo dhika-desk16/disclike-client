@@ -5,6 +5,7 @@ import { NavLink, Outlet } from 'react-router';
 import { useUnreadNotificationCount } from '@/features/notification/useNotifications';
 import { useNavDrawer } from './navDrawerContext';
 import { UserPanel } from '@/features/user/UserPanel';
+import { PresenceProvider } from '@/features/precense/PresenceProvider';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   `flex items-center gap-3 rounded px-2 py-[7px] text-[15px] font-medium transition ${isActive
@@ -141,7 +142,9 @@ export default function HomeLayout() {
       </aside>
 
       <main className="min-w-0 flex-1 overflow-y-auto bg-[#18191c]">
-        <Outlet />
+        <PresenceProvider>
+          <Outlet />
+        </PresenceProvider>
       </main>
     </>
   );

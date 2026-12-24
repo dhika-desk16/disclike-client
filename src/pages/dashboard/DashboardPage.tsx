@@ -5,6 +5,7 @@ import { useMeCommunities } from '@/features/community/useMeCommunities';
 import NotificationsPage from '../notifications/NotificationsPage';
 import { getApiErrorMessage } from '@/lib/api';
 import { useDirectConversations } from '@/features/direct-message/useDirectMessages';
+import { OnlineFriendsSection } from '@/features/friendship/OnlineFriendsSection';
 
 type CommunityItemProps = {
   id: string;
@@ -262,7 +263,7 @@ export default function DashboardPage() {
 
                         <span className="shrink-0 text-xs text-[#6d6f78]">
                           <span className="sr-only">Buka percakapan</span>
-                       
+
                         </span>
                       </Link>
                     );
@@ -270,6 +271,8 @@ export default function DashboardPage() {
                 </div>
               )}
           </section>
+
+          <OnlineFriendsSection />
 
         </div>
 
