@@ -91,6 +91,7 @@ export function PresenceProvider({ children }: { children: ReactNode }) {
 
         const handleOnline = (payload: PresencePayload) => {
             if (typeof payload?.userId !== 'string') return;
+            console.log('[Presence] Friend online:', payload);
 
             setPresenceState((previous) => {
                 const onlineUserIds =
@@ -110,6 +111,7 @@ export function PresenceProvider({ children }: { children: ReactNode }) {
 
         const handleOffline = (payload: PresencePayload) => {
             if (typeof payload?.userId !== 'string') return;
+            console.log('[Presence] Friend offline:', payload);
 
             setPresenceState((previous) => {
                 const onlineUserIds =
