@@ -171,7 +171,7 @@ function SectionHeader({
     <div>
       <h2 className="text-xs font-bold uppercase tracking-wide text-[#b5bac1]">
         {title}
-        {count !== undefined && ` — ${count}`}
+        {count !== undefined && ` - ${count}`}
       </h2>
       {description && (
         <p className="mt-1 text-xs text-[#949ba4]">{description}</p>

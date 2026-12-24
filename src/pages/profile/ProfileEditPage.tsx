@@ -304,7 +304,7 @@ function ProfileEditForm({ user }: { user: AuthUser }) {
       {isDirty && (
         <div className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-2xl items-center justify-between gap-3 rounded-lg bg-[#111214] p-3 text-[#dbdee1] shadow-xl ring-1 ring-black/40">
           <p className="pl-1 text-sm font-medium">
-            Hati-hati — ada perubahan yang belum disimpan!
+            Hati-hati - ada perubahan yang belum disimpan!
           </p>
 
           <div className="flex shrink-0 items-center gap-2">
