@@ -51,63 +51,103 @@
 | 🔔 **Notifications** | Notifikasi real-time |
 | 🎙️ **Voice Chat** | Saluran suara terintegrasi dengan LiveKit |
 | ⚡ **Real-time Events** | Pembaruan live lewat Socket.io |
-
 ## 📸 Tampilan Aplikasi
+
+> Klik gambar untuk melihat ukuran penuh.
 
 ### Komunitas
 
-<table>
-  <tr>
-    <th width="50%">Text Channel</th>
-    <th width="50%">Voice Channel</th>
-  </tr>
-  <tr>
-    <td><img src="https://github.com/user-attachments/assets/ccf683bb-b986-4b65-9ec3-27211ec63355" alt="Text Channel" /></td>
-    <td><img src="https://github.com/user-attachments/assets/653ac103-a554-4824-86ef-2c8ef9d6ab45" alt="Voice Channel" /></td>
-  </tr>
-  <tr>
-    <th>Discover</th>
-    <th>Community Members</th>
-  </tr>
-  <tr>
-    <td><img src="https://github.com/user-attachments/assets/8eafd78c-6af2-4f38-a774-1c897a2fae96" alt="Jelajahi Komunitas" /></td>
-    <td><img src="https://github.com/user-attachments/assets/c1b52dcc-39eb-4fd5-aefe-12889df2e67a" alt="Community Members" /></td>
-  </tr>
-  <tr>
-    <th colspan="2">Invitation</th>
-  </tr>
-  <tr>
-    <td colspan="2" align="center"><img src="https://github.com/user-attachments/assets/b500368d-88cb-40e6-a6c5-11d795f33a7f" alt="Undangan Komunitas" width="50%" /></td>
-  </tr>
-<tr>
-    <th colspan="2">Dashboard</th>
-  </tr>
-  <tr>
-    <td colspan="2" align="center"><img src="https://github.com/user-attachments/assets/4310682b-b042-4578-86e1-e4c24dcfd828" alt="Dashboard" width="50%" /></td>
-  </tr>
-</table>
+#### Text Channel
+
+Obrolan teks di dalam komunitas.
+
+<a href="https://github.com/user-attachments/assets/ccf683bb-b986-4b65-9ec3-27211ec63355">
+  <img src="https://github.com/user-attachments/assets/ccf683bb-b986-4b65-9ec3-27211ec63355" alt="Text Channel" width="100%" />
+</a>
+
+<br />
+
+#### Voice Channel
+
+Ngobrol lewat suara, video, dan berbagi layar.
+
+<a href="https://github.com/user-attachments/assets/653ac103-a554-4824-86ef-2c8ef9d6ab45">
+  <img src="https://github.com/user-attachments/assets/653ac103-a554-4824-86ef-2c8ef9d6ab45" alt="Voice Channel" width="100%" />
+</a>
+
+<br />
+
+#### Jelajahi Komunitas
+
+Temukan dan gabung komunitas publik.
+
+<a href="https://github.com/user-attachments/assets/8eafd78c-6af2-4f38-a774-1c897a2fae96">
+  <img src="https://github.com/user-attachments/assets/8eafd78c-6af2-4f38-a774-1c897a2fae96" alt="Jelajahi Komunitas" width="100%" />
+</a>
+
+<br />
+
+#### Anggota Komunitas
+
+Daftar anggota dan permintaan bergabung.
+
+<a href="https://github.com/user-attachments/assets/c1b52dcc-39eb-4fd5-aefe-12889df2e67a">
+  <img src="https://github.com/user-attachments/assets/c1b52dcc-39eb-4fd5-aefe-12889df2e67a" alt="Anggota Komunitas" width="100%" />
+</a>
+
+<br />
+
+#### Undangan
+
+Buat dan kelola tautan undangan.
+
+<a href="https://github.com/user-attachments/assets/b500368d-88cb-40e6-a6c5-11d795f33a7f">
+  <img src="https://github.com/user-attachments/assets/b500368d-88cb-40e6-a6c5-11d795f33a7f" alt="Undangan" width="100%" />
+</a>
+
+<br />
 
 ### Sosial & Akun
 
-<table>
-  <tr>
-    <th width="50%">Direct Messages</th>
-    <th width="50%">Friends</th>
-  </tr>
-  <tr>
-    <td><img src="https://github.com/user-attachments/assets/582c05f5-b998-4a8d-a5b6-7d171eda55d5" alt="Direct Messages" /></td>
-    <td><img src="https://github.com/user-attachments/assets/69a43d72-2a85-4291-897f-075ccb2b123a" alt="Friends" /></td>
-  </tr>
-  <tr>
-    <th>Profile</th>
-    <th>Notifications</th>
-  </tr>
-  <tr>
-    <td><img src="https://github.com/user-attachments/assets/94e7904b-1b14-47a5-95e9-bdca83371fbf" alt="Profile" /></td>
-    <td><img src="https://github.com/user-attachments/assets/22322621-8a5c-4674-b968-a6c356625f88" alt="Notifications" /></td>
+#### Direct Messages
 
-  </tr>
-</table>
+Percakapan pribadi antar pengguna.
+
+<a href="https://github.com/user-attachments/assets/582c05f5-b998-4a8d-a5b6-7d171eda55d5">
+  <img src="https://github.com/user-attachments/assets/582c05f5-b998-4a8d-a5b6-7d171eda55d5" alt="Direct Messages" width="100%" />
+</a>
+
+<br />
+
+#### Friends
+
+Daftar teman dan permintaan pertemanan.
+
+<a href="https://github.com/user-attachments/assets/69a43d72-2a85-4291-897f-075ccb2b123a">
+  <img src="https://github.com/user-attachments/assets/69a43d72-2a85-4291-897f-075ccb2b123a" alt="Friends" width="100%" />
+</a>
+
+<br />
+
+#### Profile
+
+Informasi profil pengguna.
+
+<a href="https://github.com/user-attachments/assets/94e7904b-1b14-47a5-95e9-bdca83371fbf">
+  <img src="https://github.com/user-attachments/assets/94e7904b-1b14-47a5-95e9-bdca83371fbf" alt="Profile" width="100%" />
+</a>
+
+<br />
+
+#### Notifications
+
+Semua pemberitahuan dalam satu tempat.
+
+<a href="https://github.com/user-attachments/assets/22322621-8a5c-4674-b968-a6c356625f88">
+  <img src="https://github.com/user-attachments/assets/22322621-8a5c-4674-b968-a6c356625f88" alt="Notifications" width="100%" />
+</a>
+
+<br />
 
 ## 🧱 Tech Stack
 
