@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from 'react';
 
+import bgFallback2 from '@/assets/pictures/bg/background2.jpg';
+
 interface ProfileCardProps {
   displayName: string;
   username: string;
@@ -9,20 +11,8 @@ interface ProfileCardProps {
   action?: ReactNode;
 }
 
-function getBannerColor(seed: string) {
-  let hash = 0;
-  for (let i = 0; i < seed.length; i += 1) {
-    hash = (hash * 31 + seed.charCodeAt(i)) % 360;
-  }
-  return `hsl(${hash} 55% 40%)`;
-}
-
 export function SectionLabel({ children }: { children: ReactNode }) {
-  return (
-    <h3 className="text-xs font-bold uppercase tracking-wide text-[#b5bac1]">
-      {children}
-    </h3>
-  );
+  return <h3 className="text-xs font-semibold text-[#949ba4]">{children}</h3>;
 }
 
 export default function ProfileCard({
@@ -34,7 +24,6 @@ export default function ProfileCard({
   action,
 }: ProfileCardProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
-
   const showImage = Boolean(avatarUrl) && failedUrl !== avatarUrl;
 
   const initials = displayName
@@ -45,17 +34,12 @@ export default function ProfileCard({
     .join('');
 
   return (
-    <div className="overflow-hidden rounded-lg border border-[#1e1f22] bg-[#232428] text-[#dbdee1] shadow-lg">
-      {/* Banner */}
-      <div
-        className="h-24 sm:h-32"
-        style={{ backgroundColor: getBannerColor(username || 'user') }}
-      />
+    <div className="overflow-hidden rounded-2xl border border-[#26262c] bg-[#18181c] text-[#dbdee1]">
+      <img src={bgFallback2} alt="" className="h-28 w-full object-cover object-left brightness-75 sm:h-36" />
 
-      {/* Avatar row */}
-      <div className="flex items-start justify-between px-4">
-        <div className="relative -mt-10 sm:-mt-12">
-          <div className="flex size-20 items-center justify-center overflow-hidden rounded-full border-[6px] border-[#232428] bg-[#5865f2] text-xl font-bold text-white sm:size-24 sm:text-2xl">
+      <div className="flex flex-wrap items-start justify-between gap-2 px-5">
+        <div className="relative -mt-12">
+          <div className="flex size-24 items-center justify-center overflow-hidden rounded-full border-[6px] border-[#18181c] bg-[#2b2b31] text-2xl font-bold text-white">
             {showImage ? (
               <img
                 src={avatarUrl!}
@@ -67,46 +51,37 @@ export default function ProfileCard({
               initials || '?'
             )}
           </div>
-
           <span
+            role="img"
             aria-label="Online"
-            className="absolute bottom-1 right-1 size-5 rounded-full border-[4px] border-[#232428] bg-[#23a559]"
+            className="absolute bottom-1 right-1 size-6 rounded-full border-[5px] border-[#18181c] bg-[#23a55a]"
           />
         </div>
 
         {action && <div className="pt-3">{action}</div>}
       </div>
 
-      {/* Info panel */}
-      <div className="m-4 space-y-4 rounded-lg bg-[#111214] p-4">
-        <div className="min-w-0">
-          <h2 className="truncate text-xl font-bold leading-tight text-white">
-            {displayName || 'Display Name'}
-          </h2>
+      <div className="px-5 pb-6 pt-3">
+        <h2 className="break-words text-2xl font-bold leading-tight text-white">
+          {displayName || 'Nama tampilan'}
+        </h2>
+        <p className="truncate text-sm text-[#b5bac1]">@{username || 'username'}</p>
 
-          <p className="truncate text-sm text-[#b5bac1]">
-            @{username || 'username'}
-          </p>
-        </div>
-
-        <hr className="border-[#3f4147]" />
-
-        <div className="space-y-1.5">
-          <SectionLabel>Tentang Saya</SectionLabel>
-
-          <p className="min-h-6 whitespace-pre-wrap break-words text-sm leading-relaxed">
-            {bio?.trim() || (
-              <span className="text-[#949ba4]">Belum ada bio.</span>
-            )}
-          </p>
-        </div>
-
-        {joinedDate && (
-          <div className="space-y-1.5">
-            <SectionLabel>Member Sejak</SectionLabel>
-            <p className="text-sm">{joinedDate}</p>
+        <div className="mt-4 space-y-4 border-t border-[#26262c] pt-4">
+          <div className="space-y-1">
+            <SectionLabel>Tentang saya</SectionLabel>
+            <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">
+              {bio?.trim() || <span className="text-[#8b8b94]">Belum ada bio.</span>}
+            </p>
           </div>
-        )}
+
+          {joinedDate && (
+            <div className="space-y-1">
+              <SectionLabel>Anggota sejak</SectionLabel>
+              <p className="text-sm">{joinedDate}</p>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

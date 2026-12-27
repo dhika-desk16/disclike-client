@@ -1,10 +1,9 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import { useAuthStore } from '@/features/auth/auth.store';
 import type { AuthUser } from '@/features/auth/auth.types';
-
-import ProfileCard, { SectionLabel } from '@/features/user/ProfileCard';
+import ProfileCard from '@/features/user/ProfileCard';
 import { useUpdateProfile } from '@/features/user/useUpdateProfile';
 import { getApiErrorMessage } from '@/lib/api';
 
@@ -15,18 +14,31 @@ interface ProfileForm {
   avatarUrl: string;
 }
 
+const panelClass = 'overflow-hidden rounded-2xl border border-[#26262c] bg-[#18181c]';
+const titleClass = 'border-b border-[#26262c] px-5 py-3 text-sm font-semibold text-white';
 const inputClass =
-  'w-full rounded-md border border-transparent bg-[#1e1f22] px-3 py-2.5 text-sm text-[#dbdee1] outline-none transition-colors placeholder:text-[#6d6f78] focus:border-[#5865f2] disabled:opacity-60';
+  'w-full rounded-xl border border-[#26262c] bg-[#0a0a0c] px-4 py-3 text-base text-white outline-none transition placeholder:text-[#6d6f78] focus:border-[#5865f2] disabled:opacity-60 sm:text-sm';
+
+function Field({ id, label, note, hint, children }: { id: string; label: string; note?: string; hint?: string; children: ReactNode }) {
+  return (
+    <div className="space-y-2">
+      <div className="flex justify-between gap-3 text-sm">
+        <label htmlFor={id} className="font-semibold text-white">
+          {label}
+        </label>
+        {note && <span className="text-xs text-[#6d6f78]">{note}</span>}
+      </div>
+      {children}
+      {hint && <p className="text-xs text-[#949ba4]">{hint}</p>}
+    </div>
+  );
+}
 
 export default function ProfileEditPage() {
   const user = useAuthStore((state) => state.user);
 
   if (!user) {
-    return (
-      <div className="p-5 text-sm text-muted-foreground">
-        Data profil belum tersedia.
-      </div>
-    );
+    return <p className="p-8 text-sm text-[#949ba4]">Data profil belum tersedia.</p>;
   }
 
   return <ProfileEditForm key={user.id} user={user} />;
@@ -34,7 +46,6 @@ export default function ProfileEditPage() {
 
 function ProfileEditForm({ user }: { user: AuthUser }) {
   const navigate = useNavigate();
-
   const updateProfile = useUpdateProfile();
 
   const initialForm: ProfileForm = {
@@ -48,19 +59,12 @@ function ProfileEditForm({ user }: { user: AuthUser }) {
   const [errorMessage, setErrorMessage] = useState('');
 
   const isPending = updateProfile.isPending;
-
-  const isDirty =
-    form.username !== initialForm.username ||
-    form.displayName !== initialForm.displayName ||
-    form.bio !== initialForm.bio ||
-    form.avatarUrl !== initialForm.avatarUrl;
+  const isDirty = (Object.keys(initialForm) as (keyof ProfileForm)[]).some(
+    (key) => form[key] !== initialForm[key],
+  );
 
   const updateField = (field: keyof ProfileForm, value: string) => {
-    setForm((current) => ({
-      ...current,
-      [field]: value,
-    }));
-
+    setForm((current) => ({ ...current, [field]: value }));
     setErrorMessage('');
   };
 
@@ -79,48 +83,18 @@ function ProfileEditForm({ user }: { user: AuthUser }) {
     const bio = form.bio.trim();
     const avatarUrl = form.avatarUrl.trim();
 
-    if (!username || !displayName) {
-      setErrorMessage('Username dan display name wajib diisi.');
-      return;
-    }
-
-    if (username.length < 3 || username.length > 30) {
-      setErrorMessage('Username harus terdiri dari 3–30 karakter.');
-      return;
-    }
-
-    if (!/^[a-zA-Z0-9_]+$/.test(username)) {
-      setErrorMessage(
-        'Username hanya boleh menggunakan huruf, angka, dan underscore.',
-      );
-      return;
-    }
-
-    if (displayName.length > 50) {
-      setErrorMessage('Display name maksimal 50 karakter.');
-      return;
-    }
-
-    if (bio.length > 300) {
-      setErrorMessage('Bio maksimal 300 karakter.');
-      return;
-    }
+    if (!username || !displayName) return setErrorMessage('Username dan nama tampilan wajib diisi.');
+    if (username.length < 3 || username.length > 30) return setErrorMessage('Username harus terdiri dari 3–30 karakter.');
+    if (!/^[a-zA-Z0-9_]+$/.test(username)) return setErrorMessage('Username hanya boleh menggunakan huruf, angka, dan underscore.');
+    if (displayName.length > 50) return setErrorMessage('Nama tampilan maksimal 50 karakter.');
+    if (bio.length > 300) return setErrorMessage('Bio maksimal 300 karakter.');
 
     if (avatarUrl) {
       try {
-        const parsedUrl = new URL(avatarUrl);
-
-        if (
-          parsedUrl.protocol !== 'https:' &&
-          parsedUrl.protocol !== 'http:'
-        ) {
-          throw new Error('Invalid protocol');
-        }
+        const { protocol } = new URL(avatarUrl);
+        if (protocol !== 'https:' && protocol !== 'http:') throw new Error('Invalid protocol');
       } catch {
-        setErrorMessage(
-          'Avatar harus menggunakan URL HTTP atau HTTPS yang valid.',
-        );
-        return;
+        return setErrorMessage('Avatar harus menggunakan URL HTTP atau HTTPS yang valid.');
       }
     }
 
@@ -134,200 +108,79 @@ function ProfileEditForm({ user }: { user: AuthUser }) {
 
       navigate('/profile');
     } catch (error: unknown) {
-      setErrorMessage(
-        getApiErrorMessage(error, 'Gagal memperbarui profil.'),
-      );
+      setErrorMessage(getApiErrorMessage(error, 'Gagal memperbarui profil.'));
     }
   };
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6 rounded-xl bg-[#313338] p-4 pb-28 text-[#dbdee1] lg:p-6 lg:pb-28">
-      {/* Page Header */}
-      <div className="flex items-start justify-between gap-4">
+    <div className="mx-auto w-full max-w-5xl p-4 text-[#dbdee1] lg:p-8">
+      <header className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-white">Edit Profile</h1>
-
-          <p className="mt-1 text-sm text-[#b5bac1]">
-            Perbarui informasi yang ditampilkan pada profil Anda.
-          </p>
+          <h1 className="text-2xl font-bold text-white">Edit profil</h1>
+          <p className="mt-1 text-sm text-[#949ba4]">Atur tampilan Anda di Disclike.</p>
         </div>
-
-        <Link
-          to="/profile"
-          className="shrink-0 rounded-md px-3 py-2 text-sm font-medium text-[#b5bac1] transition-colors hover:bg-[#35373c] hover:text-white"
-        >
+        <Link to="/profile" className="shrink-0 rounded-lg border border-[#26262c] px-4 py-2 text-sm font-semibold text-white hover:bg-[#232329]">
           Kembali
         </Link>
-      </div>
+      </header>
 
-      <div className="grid gap-6 md:grid-cols-[1fr_340px]">
-        {/* Profile Form */}
-        <form
-          id="profile-form"
-          onSubmit={handleSubmit}
-          className="space-y-5 rounded-lg bg-[#2b2d31] p-5"
-        >
-          {/* Avatar URL */}
-          <div className="space-y-2">
-            <label htmlFor="avatarUrl">
-              <SectionLabel>Avatar URL</SectionLabel>
-            </label>
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <section className={panelClass}>
+            <h2 className={titleClass}>Informasi profil</h2>
+            <div className="space-y-5 p-5">
+              <Field id="avatarUrl" label="URL avatar" hint="Gambar HTTP atau HTTPS. Kosongkan untuk menghapus avatar.">
+                <input id="avatarUrl" type="url" maxLength={2048} value={form.avatarUrl} disabled={isPending} placeholder="https://example.com/avatar.png" onChange={(event) => updateField('avatarUrl', event.target.value)} className={inputClass} />
+              </Field>
 
-            <input
-              id="avatarUrl"
-              type="url"
-              value={form.avatarUrl}
-              onChange={(event) =>
-                updateField('avatarUrl', event.target.value)
-              }
-              maxLength={2048}
-              disabled={isPending}
-              placeholder="https://example.com/avatar.png"
-              className={inputClass}
-            />
+              <Field id="displayName" label="Nama tampilan" note={`${form.displayName.length}/50`}>
+                <input id="displayName" required maxLength={50} value={form.displayName} disabled={isPending} onChange={(event) => updateField('displayName', event.target.value)} className={inputClass} />
+              </Field>
 
-            <p className="text-xs text-[#949ba4]">
-              Masukkan URL gambar HTTP atau HTTPS. Kosongkan untuk
-              menghapus avatar.
-            </p>
-          </div>
+              <Field id="username" label="Username" hint="3–30 karakter. Huruf, angka, dan underscore.">
+                <div className="relative">
+                  <span aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-[#949ba4]">@</span>
+                  <input id="username" required minLength={3} maxLength={30} pattern="[a-zA-Z0-9_]+" value={form.username} disabled={isPending} onChange={(event) => updateField('username', event.target.value)} className={`${inputClass} pl-9`} />
+                </div>
+              </Field>
 
-          <hr className="border-[#3f4147]" />
+              <Field id="bio" label="Tentang saya" note={`${form.bio.length}/300`}>
+                <textarea id="bio" rows={5} maxLength={300} value={form.bio} disabled={isPending} placeholder="Ceritakan sedikit tentang diri Anda" onChange={(event) => updateField('bio', event.target.value)} className={`${inputClass} resize-y`} />
+              </Field>
 
-          {/* Display Name */}
-          <div className="space-y-2">
-            <label htmlFor="displayName">
-              <SectionLabel>Display Name</SectionLabel>
-            </label>
-
-            <input
-              id="displayName"
-              type="text"
-              value={form.displayName}
-              onChange={(event) =>
-                updateField('displayName', event.target.value)
-              }
-              maxLength={50}
-              required
-              disabled={isPending}
-              className={inputClass}
-            />
-          </div>
-
-          {/* Username */}
-          <div className="space-y-2">
-            <label htmlFor="username">
-              <SectionLabel>Username</SectionLabel>
-            </label>
-
-            <div className="flex items-center rounded-md border border-transparent bg-[#1e1f22] px-3 transition-colors focus-within:border-[#5865f2]">
-              <span className="text-sm text-[#949ba4]">@</span>
-
-              <input
-                id="username"
-                type="text"
-                value={form.username}
-                onChange={(event) =>
-                  updateField('username', event.target.value)
-                }
-                minLength={3}
-                maxLength={30}
-                pattern="[a-zA-Z0-9_]+"
-                required
-                disabled={isPending}
-                className="w-full bg-transparent px-2 py-2.5 text-sm text-[#dbdee1] outline-none disabled:opacity-60"
-              />
+              <div className="border-t border-[#26262c] pt-4 text-sm">
+                <p className="font-semibold text-white">Email</p>
+                <p className="mt-1 break-all text-[#949ba4]">{user.email}</p>
+              </div>
             </div>
+          </section>
 
-            <p className="text-xs text-[#949ba4]">
-              3–30 karakter. Huruf, angka, dan underscore.
-            </p>
-          </div>
-
-          <hr className="border-[#3f4147]" />
-
-          {/* Bio */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label htmlFor="bio">
-                <SectionLabel>Tentang Saya</SectionLabel>
-              </label>
-
-              <span className="text-xs text-[#949ba4]">
-                {form.bio.length}/300
-              </span>
-            </div>
-
-            <textarea
-              id="bio"
-              value={form.bio}
-              onChange={(event) => updateField('bio', event.target.value)}
-              maxLength={300}
-              rows={5}
-              disabled={isPending}
-              placeholder="Ceritakan sedikit tentang diri Anda..."
-              className={`${inputClass} resize-y`}
-            />
-          </div>
-
-          {/* Error Message */}
           {errorMessage && (
-            <div
-              role="alert"
-              className="rounded-md border border-[#f23f43]/40 bg-[#f23f43]/10 p-3 text-sm text-[#fa777c]"
-            >
+            <p role="alert" className="text-sm text-[#ff7a7d]">
               {errorMessage}
+            </p>
+          )}
+
+          {isDirty && (
+            <div className="sticky bottom-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#38383f] bg-[#232329] p-3 pl-4 shadow-2xl shadow-black">
+              <p className="text-sm font-medium text-white">Ada perubahan yang belum disimpan.</p>
+              <div className="ml-auto flex items-center gap-2">
+                <button type="button" onClick={handleReset} disabled={isPending} className="px-3 py-2 text-sm text-[#dbdee1] hover:text-white disabled:opacity-60">
+                  Reset
+                </button>
+                <button type="submit" disabled={isPending} className="rounded-lg bg-[#5865f2] px-4 py-2 text-sm font-semibold text-white hover:bg-[#4752c4] disabled:opacity-60">
+                  {isPending ? 'Menyimpan...' : 'Simpan perubahan'}
+                </button>
+              </div>
             </div>
           )}
         </form>
 
-        {/* Profile Preview */}
-        <aside className="h-fit space-y-3">
-          <SectionLabel>Pratinjau</SectionLabel>
-
-          <ProfileCard
-            displayName={form.displayName}
-            username={form.username}
-            bio={form.bio}
-            avatarUrl={form.avatarUrl}
-          />
-
-          <div className="space-y-1 rounded-lg bg-[#2b2d31] p-4">
-            <SectionLabel>Email</SectionLabel>
-
-            <p className="break-all text-sm">{user.email}</p>
-          </div>
+        <aside className="order-first lg:order-none lg:sticky lg:top-4">
+          <p className="mb-2 text-sm font-semibold text-white">Pratinjau</p>
+          <ProfileCard displayName={form.displayName} username={form.username} bio={form.bio} avatarUrl={form.avatarUrl} />
         </aside>
       </div>
-
-      {/* Unsaved changes bar */}
-      {isDirty && (
-        <div className="fixed inset-x-4 bottom-4 z-50 mx-auto flex max-w-2xl items-center justify-between gap-3 rounded-lg bg-[#111214] p-3 text-[#dbdee1] shadow-xl ring-1 ring-black/40">
-          <p className="pl-1 text-sm font-medium">
-            Hati-hati - ada perubahan yang belum disimpan!
-          </p>
-
-          <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={handleReset}
-              disabled={isPending}
-              className="rounded-md px-3 py-2 text-sm font-medium text-white transition-colors hover:underline disabled:opacity-60"
-            >
-              Reset
-            </button>
-
-            <button
-              type="submit"
-              form="profile-form"
-              disabled={isPending}
-              className="rounded-md bg-[#248046] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#1a6334] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {isPending ? 'Menyimpan...' : 'Simpan Perubahan'}
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
