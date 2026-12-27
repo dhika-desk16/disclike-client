@@ -153,7 +153,7 @@ export const communityService = {
 
         const response = await api.post('/community', formData, {
             headers: {
-                'Content-Type': undefined,
+                'Content-Type': 'multipart/form-data',
             },
         });
 
