@@ -65,7 +65,7 @@
     <th>Community Members</th>
   </tr>
   <tr>
-    <td><img src="https://github.com/user-attachments/assets/241e085f-fe67-45f1-9543-9385bc33df1a" alt="Jelajahi Komunitas" /></td>
+    <td><img src="https://github.com/user-attachments/assets/8eafd78c-6af2-4f38-a774-1c897a2fae96" alt="Jelajahi Komunitas" /></td>
     <td><img src="https://github.com/user-attachments/assets/aeca6a25-3e12-4b80-a2e4-b5936873efd4" alt="Community Members" /></td>
   </tr>
   <tr>
