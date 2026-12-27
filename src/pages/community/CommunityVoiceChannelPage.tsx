@@ -472,7 +472,7 @@ export default function CommunityVoiceChannelPage() {
   }
 
   return (
-    <div className="flex h-full flex-col bg-[#111114]">
+    <div className="flex h-full flex-col bg-transparent">
       <header className={headerClass}>
         <Volume2 size={20} className="shrink-0 text-[#949ba4]" />
         <span className="truncate font-bold text-white">{channelName}</span>
