@@ -787,14 +787,14 @@ export default function CommunityChannelPage() {
 
   if (!channelId) {
     return (
-      <div className="flex h-full items-center justify-center bg-[#18191c] text-sm text-[#949ba4]">
+      <div className="flex h-full items-center justify-center bg-[#0a0a0c] text-sm text-[#949ba4]">
         Pilih channel untuk mulai berdiskusi.
       </div>
     );
   }
 
   return (
-    <div className="flex h-full min-w-0 bg-[#18191c] text-[#dbdee1]">
+    <div className="flex h-full min-w-0 bg-[#0a0a0c] text-[#dbdee1]">
       <main className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-[#1f2023] px-4 shadow-sm">
           <div className="flex min-w-0 items-center gap-2">
@@ -1090,7 +1090,7 @@ export default function CommunityChannelPage() {
                   {showToolbar && (
                     <div
                       onClick={(event) => event.stopPropagation()}
-                      className={`absolute -top-4 z-10 rounded-md border border-[#26272b] bg-[#18191c] p-0.5 shadow-lg group-hover:flex ${isOwnMessage ? 'left-4' : 'right-4'
+                      className={`absolute -top-4 z-10 rounded-md border border-[#26272b] bg-[#0a0a0c] p-0.5 shadow-lg group-hover:flex ${isOwnMessage ? 'left-4' : 'right-4'
                         } ${activeId === message.id || pickerFor === message.id
                           ? 'flex'
                           : 'hidden'

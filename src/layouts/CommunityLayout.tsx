@@ -265,7 +265,7 @@ export default function CommunityLayout() {
     return (
         <>
             <aside
-                className={`fixed inset-y-0 left-[72px] z-40 flex w-60 shrink-0 flex-col bg-[#101113] transition-transform duration-200 md:static md:z-auto md:w-52 md:translate-x-0 lg:w-60 ${drawerOpen ? 'translate-x-0' : '-translate-x-[312px]'
+                className={`fixed inset-y-0 left-[72px] z-40 flex w-60 shrink-0 flex-col bg-[#050506] border border-[#19191c] rounded-tl-xl transition-transform duration-200 md:static md:z-auto md:w-52 md:translate-x-0 lg:w-60 ${drawerOpen ? 'translate-x-0' : '-translate-x-[312px]'
                     }`}
             >
                 <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#1f2023] px-3 shadow-sm">
@@ -369,7 +369,7 @@ export default function CommunityLayout() {
 
                                     <nav
                                         aria-label={category.name}
-                                        className="space-y-0.5"
+                                        className="space-y-0.5 border-b border-[#19191c]"
                                     >
                                         {category.textChannels.map(
                                             (channel) => (
@@ -628,7 +628,7 @@ export default function CommunityLayout() {
                 </div>
             )}
 
-            <div className="min-w-0 flex-1 overflow-hidden bg-[#18191c]">
+            <div className="min-w-0 flex-1 overflow-hidden border border-l-0 border-[#19191c] bg-[#0a0a0c]">
                 <Outlet />
             </div>
         </>
