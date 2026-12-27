@@ -23,6 +23,9 @@
 <br />
 
 <img src="https://github.com/user-attachments/assets/4310682b-b042-4578-86e1-e4c24dcfd828" alt="Dashboard Disclike" width="100%" />
+<img src="https://github.com/user-attachments/assets/ca341648-9418-4487-95ae-4a6a10ef6a45" alt="Auth Disclike" width="100%" />
+
+
 
 
 <sub>Dashboard: daftar komunitas, saluran teks dan suara, kartu anggota, serta pengaturan.</sub>
