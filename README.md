@@ -70,7 +70,7 @@
   </tr>
   <tr>
     <td><img src="https://github.com/user-attachments/assets/8eafd78c-6af2-4f38-a774-1c897a2fae96" alt="Jelajahi Komunitas" /></td>
-    <td><img src="https://github.com/user-attachments/assets/aeca6a25-3e12-4b80-a2e4-b5936873efd4" alt="Community Members" /></td>
+    <td><img src="https://github.com/user-attachments/assets/c1b52dcc-39eb-4fd5-aefe-12889df2e67a" alt="Community Members" /></td>
   </tr>
   <tr>
     <th colspan="2">Invitation</th>
@@ -95,7 +95,7 @@
   </tr>
   <tr>
     <td><img src="https://github.com/user-attachments/assets/210aa873-3d30-4643-91a3-20f925d54cae" alt="Direct Messages" /></td>
-    <td><img src="https://github.com/user-attachments/assets/9533f613-1547-45c4-a29d-467252011ad2" alt="Friends" /></td>
+    <td><img src="https://github.com/user-attachments/assets/69a43d72-2a85-4291-897f-075ccb2b123a" alt="Friends" /></td>
   </tr>
   <tr>
     <th>Profile</th>
