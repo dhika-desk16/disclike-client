@@ -2,14 +2,10 @@ import { useState, type FormEvent } from 'react';
 import { useParams } from 'react-router';
 
 import { getApiErrorMessage } from '@/lib/api';
-
+import { CommunityIconImage } from '@/features/community/CommunityIconImage';
 import { useCommunity } from '@/features/community/useCommunity';
 import { useUpdateCommunity } from '@/features/community/useUpdateCommunity';
-
-import type {
-  UpdateCommunityRequest,
-} from '@/features/community/community.types';
-
+import type { UpdateCommunityRequest } from '@/features/community/community.types';
 
 type CommunityFormData = {
   name: string;
@@ -17,27 +13,22 @@ type CommunityFormData = {
   visibility: 'public' | 'private';
 };
 
-const labelClass =
-  'text-xs font-bold uppercase tracking-wide text-[#b5bac1]';
+const visibilityOptions = [
+  { value: 'public', label: 'Publik', hint: 'Muncul di Jelajahi dan bisa diikuti siapa saja.' },
+  { value: 'private', label: 'Privat', hint: 'Hanya untuk orang yang diajak bergabung.' },
+] as const;
 
+const labelClass = 'mb-2 flex justify-between text-sm font-semibold text-white';
 const fieldClass =
-  'w-full rounded bg-[#101113] px-3 py-2.5 text-[15px] text-[#dbdee1] outline-none transition placeholder:text-[#6d6f78] focus:ring-2 focus:ring-[#5865f2] disabled:cursor-not-allowed disabled:opacity-50';
-
+  'w-full rounded-xl border border-[#27272b] bg-[#050506] px-4 py-3 text-base text-white outline-none transition placeholder:text-[#6d6f78] focus:border-[#8a8a93] disabled:opacity-50 sm:text-sm';
 
 export default function CommunitySettingsPage() {
   const { communityId = '' } = useParams();
-
-  const {
-    data: community,
-    isLoading,
-    isError,
-    error,
-    refetch,
-  } = useCommunity(communityId);
-
+  const { data: community, isLoading, isError, error, refetch } = useCommunity(communityId);
   const updateMutation = useUpdateCommunity(communityId);
 
   const [form, setForm] = useState<CommunityFormData | null>(null);
+  const [successMessage, setSuccessMessage] = useState('');
 
   const currentForm: CommunityFormData = form ?? {
     name: community?.name ?? '',
@@ -45,19 +36,8 @@ export default function CommunitySettingsPage() {
     visibility: community?.visibility ?? 'public',
   };
 
-  const [successMessage, setSuccessMessage] = useState('');
-
-
-  function handleChange(
-    field: keyof UpdateCommunityRequest,
-    value: string,
-  ) {
-    setForm((previous) => ({
-      ...currentForm,
-      ...previous,
-      [field]: value,
-    }));
-
+  function handleChange(changes: Partial<CommunityFormData>) {
+    setForm({ ...currentForm, ...changes });
     setSuccessMessage('');
     updateMutation.reset();
   }
@@ -68,171 +48,162 @@ export default function CommunitySettingsPage() {
     updateMutation.reset();
   }
 
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    if (!community) return;
-
-    const payload: UpdateCommunityRequest = {};
-
-    const name = currentForm.name.trim();
-    const description = currentForm.description?.trim() ?? '';
-
-    if (name !== community.name) {
-      payload.name = name;
-    }
-
-    if (description !== (community.description ?? '')) {
-      payload.description = description;
-    }
-
-    if (currentForm.visibility !== community.visibility) {
-      payload.visibility = currentForm.visibility;
-    }
-
-    if (Object.keys(payload).length === 0) {
-      setSuccessMessage('Tidak ada perubahan untuk disimpan.');
-      return;
-    }
-
-    setSuccessMessage('');
-
-    try {
-      await updateMutation.mutateAsync(payload);
-      setSuccessMessage('Informasi komunitas berhasil diperbarui.');
-    } catch { /* empty */ }
-  }
-
   if (isLoading) {
-    return (
-      <p className="text-sm text-[#949ba4]">
-        Memuat informasi komunitas...
-      </p>
-    );
+    return <p className="p-8 text-sm text-[#949ba4]">Memuat informasi komunitas...</p>;
   }
 
   if (isError || !community) {
     return (
-      <div className="space-y-3">
-        <p className="text-sm text-[#f23f43]">
+      <div role="alert" className="space-y-3 p-8">
+        <p className="text-sm text-[#ff7a7d]">
           {getApiErrorMessage(error, 'Gagal memuat komunitas.')}
         </p>
-
-        <button
-          type="button"
-          onClick={() => refetch()}
-          className="rounded bg-[#4e5058] px-4 py-1.5 text-xs font-medium text-white transition hover:bg-[#6d6f78]"
-        >
-          Coba Lagi
+        <button type="button" onClick={() => refetch()} className="text-sm text-white underline">
+          Coba lagi
         </button>
       </div>
     );
   }
+
+  const payload: UpdateCommunityRequest = {};
+  const name = currentForm.name.trim();
+  const description = currentForm.description.trim();
+
+  if (name !== community.name) payload.name = name;
+  if (description !== (community.description ?? '')) payload.description = description;
+  if (currentForm.visibility !== community.visibility) payload.visibility = currentForm.visibility;
+
+  const isDirty = Object.keys(payload).length > 0;
   const isPending = updateMutation.isPending;
 
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!isDirty || !name) return;
+
+    try {
+      await updateMutation.mutateAsync(payload);
+      setForm(null);
+      setSuccessMessage('Perubahan berhasil disimpan.');
+    } catch {
+      // Pesan galat ditampilkan dari updateMutation.error
+    }
+  }
+
   return (
-    <div className="h-full overflow-y-auto bg-[#18191c] text-[#dbdee1] [scrollbar-color:#1a1b1e_#2b2d31] [scrollbar-width:thin]">
-      <div className="max-w-2xl space-y-6 p-4 pt-16 lg:p-10 lg:pt-10">
-        <div>
-          <h1 className="text-xl font-bold text-white">Overview Komunitas</h1>
-          <p className="mt-1 text-sm text-[#b5bac1]">
-            Kelola informasi dasar komunitas Anda.
+    <div className="w-full text-[#dbdee1]">
+      <div className="mx-auto max-w-5xl">
+        <header className="border-b border-[#1c1c20] pb-5">
+          <h1 className="text-2xl font-bold tracking-tight text-white">Pengaturan komunitas</h1>
+          <p className="mt-1 text-sm text-[#949ba4]">
+            Atur identitas komunitas dan siapa yang bisa bergabung.
           </p>
+        </header>
+
+        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
+          <form onSubmit={handleSubmit} className="space-y-7">
+            <label className="block">
+              <span className={labelClass}>
+                Nama komunitas
+                <span className="text-xs font-normal text-[#6d6f78]">{currentForm.name.length}/100</span>
+              </span>
+              <input
+                type="text"
+                required
+                maxLength={100}
+                value={currentForm.name}
+                onChange={(event) => handleChange({ name: event.target.value })}
+                disabled={isPending}
+                className={fieldClass}
+              />
+            </label>
+
+            <label className="block">
+              <span className={labelClass}>
+                Deskripsi
+                <span className="text-xs font-normal text-[#6d6f78]">{currentForm.description.length}/1000</span>
+              </span>
+              <textarea
+                rows={5}
+                maxLength={1000}
+                value={currentForm.description}
+                onChange={(event) => handleChange({ description: event.target.value })}
+                placeholder="Ceritakan komunitas ini tentang apa"
+                disabled={isPending}
+                className={`${fieldClass} resize-y`}
+              />
+            </label>
+
+            <fieldset disabled={isPending}>
+              <legend className={labelClass}>Visibilitas</legend>
+              <div className="space-y-2">
+                {visibilityOptions.map((option) => (
+                  <label
+                    key={option.value}
+                    className="flex cursor-pointer items-center gap-4 rounded-xl border border-[#222227] p-4 transition hover:bg-[#111114] has-[:checked]:border-white has-[:checked]:bg-[#141417]"
+                  >
+                    <input
+                      type="radio"
+                      name="visibility"
+                      value={option.value}
+                      checked={currentForm.visibility === option.value}
+                      onChange={() => handleChange({ visibility: option.value })}
+                      className="size-4 accent-white"
+                    />
+                    <span>
+                      <span className="block text-sm font-semibold text-white">{option.label}</span>
+                      <span className="block text-xs text-[#949ba4]">{option.hint}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            {successMessage && <p role="status" className="text-sm text-[#4cc97f]">{successMessage}</p>}
+
+            {isDirty && (
+              <div className="sticky bottom-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#2f2f35] bg-[#16161a] p-3 pl-4 shadow-2xl shadow-black">
+                {updateMutation.isError ? (
+                  <p role="alert" className="text-sm text-[#ff7a7d]">
+                    {getApiErrorMessage(updateMutation.error)}
+                  </p>
+                ) : (
+                  <p className="text-sm text-white">Ada perubahan yang belum disimpan.</p>
+                )}
+                <div className="ml-auto flex items-center gap-2">
+                  <button type="button" onClick={handleCancel} disabled={isPending} className="px-3 py-2 text-sm text-[#c4c4cc] hover:text-white">
+                    Batal
+                  </button>
+                  <button type="submit" disabled={isPending || !name} className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-black hover:bg-white/85 disabled:opacity-40">
+                    {isPending ? 'Menyimpan...' : 'Simpan perubahan'}
+                  </button>
+                </div>
+              </div>
+            )}
+          </form>
+
+          <aside className="order-first lg:order-none">
+            <p className="mb-2 text-sm font-semibold text-white">Pratinjau</p>
+            <div className="overflow-hidden rounded-2xl border border-[#222227] bg-[#111114] lg:sticky lg:top-6">
+              <div className="h-24 bg-gradient-to-br from-[#26262c] to-[#141417]" />
+              <div className="px-4 pb-5">
+                <CommunityIconImage
+                  communityId={communityId}
+                  hasIcon={Boolean(community.iconUrl)}
+                  className="-mt-8 flex size-16 items-center justify-center overflow-hidden rounded-2xl border-4 border-[#111114] bg-[#27272d] text-2xl font-bold text-white"
+                  fallback={name.charAt(0).toUpperCase() || '?'}
+                />
+                <p className="mt-3 break-words font-bold text-white">{name || 'Nama komunitas'}</p>
+                <p className="text-xs text-[#949ba4]">
+                  {currentForm.visibility === 'public' ? 'Publik' : 'Privat'}
+                </p>
+                <p className="mt-2 line-clamp-4 break-words text-sm text-[#b5bac1]">
+                  {description || 'Belum ada deskripsi.'}
+                </p>
+              </div>
+            </div>
+          </aside>
         </div>
-
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-5 rounded-lg bg-[#2b2d31] p-5"
-        >
-          <div className="space-y-2">
-            <label htmlFor="community-name" className={labelClass}>
-              Nama komunitas
-            </label>
-
-            <input
-              id="community-name"
-              type="text"
-              value={currentForm.name ?? ''}
-              onChange={(event) =>
-                handleChange('name', event.target.value)
-              }
-              maxLength={100}
-              required
-              disabled={isPending}
-              className={fieldClass}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="community-description" className={labelClass}>
-              Deskripsi
-            </label>
-
-            <textarea
-              id="community-description"
-              value={currentForm.description ?? ''}
-              onChange={(event) =>
-                handleChange('description', event.target.value)
-              }
-              rows={4}
-              maxLength={1000}
-              disabled={isPending}
-              className={`${fieldClass} resize-y`}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="community-visibility" className={labelClass}>
-              Visibilitas komunitas
-            </label>
-
-            <select
-              id="community-visibility"
-              value={currentForm.visibility}
-              onChange={(event) =>
-                handleChange('visibility', event.target.value)
-              }
-              disabled={isPending}
-              className={fieldClass}
-            >
-              <option value="public">Public</option>
-              <option value="private">Private</option>
-            </select>
-          </div>
-
-          {successMessage && (
-            <p role="status" className="text-sm text-[#3ba55d]">
-              {successMessage}
-            </p>
-          )}
-
-          {updateMutation.isError && (
-            <p role="alert" className="text-sm text-[#f23f43]">
-              {getApiErrorMessage(updateMutation.error)}
-            </p>
-          )}
-
-          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-[#3f4147] pt-4">
-            <button
-              type="button"
-              onClick={handleCancel}
-              disabled={isPending}
-              className="rounded px-4 py-2 text-sm font-medium text-white transition hover:underline disabled:opacity-50"
-            >
-              Batal
-            </button>
-
-            <button
-              type="submit"
-              disabled={isPending}
-              className="rounded bg-[#5865f2] px-5 py-2 text-sm font-medium text-white transition hover:bg-[#4752c4] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {isPending ? 'Menyimpan...' : 'Save Changes'}
-            </button>
-          </div>
-        </form>
-
       </div>
     </div>
   );

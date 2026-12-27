@@ -77,8 +77,8 @@ export interface CreateCommunityRequest {
     name: string;
     description?: string;
     visibility: 'public' | 'private';
+    iconFile?: File | null;
 }
-
 export interface UpdateCommunityRequest {
     name?: string;
     description?: string;

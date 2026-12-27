@@ -11,6 +11,7 @@ import { useUpdateCommunityChannelCategory } from '@/features/community/useUpdat
 import { useDeleteCommunityChannelCategory } from '@/features/community/useDeleteCommunityChannelCategory';
 import { useNavDrawer } from './navDrawerContext';
 import { UserPanel } from '@/features/user/UserPanel';
+import { CommunityIconImage } from '@/features/community/CommunityIconImage';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
     `group flex items-center gap-1.5 rounded px-2 py-[6px] text-[15px] font-medium transition ${isActive
@@ -269,17 +270,13 @@ export default function CommunityLayout() {
             >
                 <div className="flex h-12 shrink-0 items-center justify-between border-b border-[#1f2023] px-3 shadow-sm">
                     <div className="flex min-w-0 items-center gap-2">
-                        {community.iconUrl ? (
-                            <img
-                                src={community.iconUrl}
-                                alt={community.name}
-                                className="h-7 w-7 shrink-0 rounded-full object-cover"
-                            />
-                        ) : (
-                            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#5865f2] text-xs font-semibold text-white">
-                                {community.name.charAt(0).toUpperCase()}
-                            </div>
-                        )}
+                        <CommunityIconImage
+                            communityId={community.id}
+                            hasIcon={Boolean(community.iconUrl)}
+                            alt={community.name}
+                            className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#5865f2] text-xs font-semibold text-white"
+                            fallback={community.name.charAt(0).toUpperCase()}
+                        />
 
                         <span className="truncate text-[15px] font-semibold text-white">
                             {community.name}
