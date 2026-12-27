@@ -23,6 +23,7 @@
 <br />
 
 <img src="https://github.com/user-attachments/assets/4310682b-b042-4578-86e1-e4c24dcfd828" alt="Dashboard Disclike" width="100%" />
+<br />
 <img src="https://github.com/user-attachments/assets/ca341648-9418-4487-95ae-4a6a10ef6a45" alt="Auth Disclike" width="100%" />
 
 
@@ -61,8 +62,8 @@
     <th width="50%">Voice Channel</th>
   </tr>
   <tr>
-    <td><img src="https://github.com/user-attachments/assets/079c2b64-67e9-42f2-b65d-212695f51bda" alt="Text Channel" /></td>
-    <td><img src="https://github.com/user-attachments/assets/f6d609dc-222f-49eb-bedf-0ee82b5707c8" alt="Voice Channel" /></td>
+    <td><img src="https://github.com/user-attachments/assets/ccf683bb-b986-4b65-9ec3-27211ec63355" alt="Text Channel" /></td>
+    <td><img src="https://github.com/user-attachments/assets/653ac103-a554-4824-86ef-2c8ef9d6ab45" alt="Voice Channel" /></td>
   </tr>
   <tr>
     <th>Discover</th>
@@ -94,7 +95,7 @@
     <th width="50%">Friends</th>
   </tr>
   <tr>
-    <td><img src="https://github.com/user-attachments/assets/210aa873-3d30-4643-91a3-20f925d54cae" alt="Direct Messages" /></td>
+    <td><img src="https://github.com/user-attachments/assets/582c05f5-b998-4a8d-a5b6-7d171eda55d5" alt="Direct Messages" /></td>
     <td><img src="https://github.com/user-attachments/assets/69a43d72-2a85-4291-897f-075ccb2b123a" alt="Friends" /></td>
   </tr>
   <tr>
@@ -102,8 +103,9 @@
     <th>Notifications</th>
   </tr>
   <tr>
-    <td><img src="https://github.com/user-attachments/assets/0e8c2177-bc6b-4b21-b5b8-8be3d3d47f1c" alt="Profile" /></td>
-    <td><img src="https://github.com/user-attachments/assets/943f87cb-6424-400e-9618-f24a4391b740" alt="Notifications" /></td>
+    <td><img src="https://github.com/user-attachments/assets/94e7904b-1b14-47a5-95e9-bdca83371fbf" alt="Profile" /></td>
+    <td><img src="https://github.com/user-attachments/assets/22322621-8a5c-4674-b968-a6c356625f88" alt="Notifications" /></td>
+
   </tr>
 </table>
 
