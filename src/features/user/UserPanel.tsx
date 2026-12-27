@@ -49,7 +49,7 @@ export function UserPanel({ onNavigate }: { onNavigate?: () => void }) {
   const avatarUrl = me?.avatarUrl ?? null;
 
   return (
-    <div className="flex h-[52px] shrink-0 items-center gap-2 bg-[#232428] px-2">
+    <div className="flex h-[52px] shrink-0 items-center gap-2 bg-[#121315] px-2">
       <Link
         to="/profile"
         onClick={onNavigate}

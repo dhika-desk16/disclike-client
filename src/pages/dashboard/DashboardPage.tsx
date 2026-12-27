@@ -1,42 +1,52 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
 import { useAuthStore } from '@/features/auth/auth.store';
 import { useMeCommunities } from '@/features/community/useMeCommunities';
-import NotificationsPage from '../notifications/NotificationsPage';
-import { getApiErrorMessage } from '@/lib/api';
 import { useDirectConversations } from '@/features/direct-message/useDirectMessages';
 import { OnlineFriendsSection } from '@/features/friendship/OnlineFriendsSection';
+import { getApiErrorMessage } from '@/lib/api';
+import NotificationsPage from '../notifications/NotificationsPage';
 
-type CommunityItemProps = {
-  id: string;
-  name: string;
-  description?: string | null;
-  iconUrl?: string | null;
-};
+const panelClass = 'rounded-xl border border-[#19191c]';
+const headingClass = 'text-base font-semibold text-white';
+const mutedClass = 'text-sm text-[#949ba4]';
+const buttonClass =
+  'inline-flex items-center justify-center rounded-lg border border-[#19191c] px-4 py-2 text-sm font-medium text-[#dbdee1] transition hover:bg-[#151518] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+const rowClass =
+  'group flex items-center gap-3 rounded-lg p-2.5 transition-colors hover:bg-[#101013]';
 
-function CommunityItem({ id, name, description, iconUrl }: CommunityItemProps) {
+type AvatarProps = { name: string; imageUrl?: string | null };
+
+function Avatar({ name, imageUrl }: AvatarProps) {
   return (
-    <Link
-      to={`/community/${id}`}
-      className="group flex items-center gap-3 rounded-lg bg-[#18191c] p-3 transition-colors hover:bg-[#35373c]"
-    >
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#5865f2] font-semibold text-white transition-all group-hover:rounded-xl">
-        {iconUrl ? (
-          <img src={iconUrl} alt={name} className="h-full w-full object-cover" />
-        ) : (
-          name.charAt(0).toUpperCase()
-        )}
-      </div>
+    <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#19191c] font-semibold text-white">
+      {imageUrl ? (
+        <img src={imageUrl} alt="" className="size-full object-cover" />
+      ) : (
+        name.charAt(0).toUpperCase()
+      )}
+    </span>
+  );
+}
 
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[15px] font-semibold text-white">{name}</p>
-        <p className="truncate text-xs text-[#949ba4]">
-          {description || 'Tidak ada deskripsi'}
-        </p>
-      </div>
+function EmptyState({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="space-y-3 rounded-xl border border-dashed border-[#19191c] p-6 text-center">
+      <p className="text-sm font-medium text-white">{title}</p>
+      {children}
+    </div>
+  );
+}
 
-
-    </Link>
+function ErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div role="alert" className="space-y-2">
+      <p className="text-sm text-[#ff9a9d]">{message}</p>
+      <button type="button" onClick={onRetry} className={buttonClass}>
+        Coba lagi
+      </button>
+    </div>
   );
 }
 
@@ -44,254 +54,156 @@ export default function DashboardPage() {
   const user = useAuthStore((state) => state.user);
   const conversationsQuery = useDirectConversations();
   const conversations = conversationsQuery.data ?? [];
-
-  const {
-    data,
-    isLoading,
-    isError,
-    refetch,
-  } = useMeCommunities();
+  const { data, isLoading, isError, refetch } = useMeCommunities();
 
   const communities = data?.items ?? [];
-  const ownedCommunities = communities.filter((community) => community.isOwner);
-  const memberCommunities = communities.filter((community) => !community.isOwner);
+  const groups = [
+    { label: 'Pemilik', items: communities.filter((item) => item.isOwner) },
+    { label: 'Anggota', items: communities.filter((item) => !item.isOwner) },
+  ].filter((group) => group.items.length > 0);
 
   return (
-    <div className="flex min-h-full w-full bg-[#18191c] text-[#dbdee1] border-y-[0.5px] border-[#2b2d31]">
-      <div className="min-w-0 flex-1 space-y-4 overflow-y-auto p-4 [scrollbar-color:#1a1b1e_#2b2d31] [scrollbar-width:thin] lg:p-5">
-
-        <section className="overflow-hidden rounded-lg bg-[#141518] border-[0.5px] border-[#2b2d31]">
-          <div className="h-2 bg-[#5865f2]" />
-          <div className="p-4">
-            <h1 className="text-2xl font-bold text-white">
+    <div className="flex min-h-full w-full text-[#dbdee1]">
+      <div className="mx-auto w-full min-w-0 max-w-6xl space-y-4 p-3 sm:p-5 lg:space-y-5 lg:p-8">
+        <header className={`${panelClass} space-y-5 p-5 sm:p-6`}>
+          <div className="space-y-1">
+            <h1 className="break-words text-2xl font-bold tracking-tight text-white sm:text-3xl">
               Halo, {user?.displayName ?? user?.username ?? 'Pengguna'}
             </h1>
-
-            <p className="mt-1 text-sm text-[#b5bac1]">
-              Selamat datang kembali di Disclike.
-            </p>
+            <p className={mutedClass}>Selamat datang kembali di Disclike.</p>
           </div>
-        </section>
 
-        <div className="grid gap-4 lg:grid-cols-2">
+          <nav aria-label="Aksi cepat" className="grid gap-2 sm:flex sm:flex-wrap">
+            <Link to="/community/discover" className={buttonClass}>
+              Jelajahi komunitas
+            </Link>
+            <Link to="/friends" className={buttonClass}>
+              Cari teman
+            </Link>
+            <Link to="/dm" className={buttonClass}>
+              Buka pesan
+            </Link>
+          </nav>
+        </header>
 
-          <section className="space-y-3 rounded-lg bg-[#141518] border-[0.5px] border-[#2b2d31] p-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xs font-bold uppercase tracking-wide text-[#b5bac1]">
-                Komunitas Saya
-              </h2>
-
-              <span className="text-xs text-[#949ba4]">
-                {data?.total ?? 0} komunitas
-              </span>
+        <div className="grid items-start gap-4 lg:grid-cols-2 lg:gap-5">
+          <section className={`${panelClass} space-y-4 p-4 sm:p-5`}>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className={headingClass}>Komunitas saya</h2>
+              <span className={mutedClass}>{data?.total ?? 0} komunitas</span>
             </div>
 
-            {isLoading && (
-              <p className="text-sm text-[#949ba4]">
-                Memuat komunitas...
-              </p>
-            )}
+            {isLoading && <p className={mutedClass}>Memuat komunitas...</p>}
 
             {isError && (
-              <div className="space-y-2">
-                <p className="text-sm text-[#f23f43]">
-                  Gagal memuat komunitas.
-                </p>
-
-                <button
-                  type="button"
-                  onClick={() => refetch()}
-                  className="rounded bg-[#4e5058] px-4 py-1.5 text-xs font-medium text-white transition hover:bg-[#6d6f78]"
-                >
-                  Coba lagi
-                </button>
-              </div>
+              <ErrorState message="Gagal memuat komunitas." onRetry={() => refetch()} />
             )}
 
             {!isLoading && !isError && communities.length === 0 && (
-              <div className="rounded-lg border border-dashed border-[#4e5058] p-4 text-center">
-                <p className="text-sm font-medium text-white">
-                  Belum bergabung dengan komunitas.
-                </p>
-
-                <p className="mt-1 text-xs text-[#949ba4]">
-                  Temukan komunitas dan mulai berinteraksi.
-                </p>
-
-                <Link
-                  to="/community/discover"
-                  className="mt-3 inline-block rounded bg-[#5865f2] px-4 py-1.5 text-xs font-medium text-white transition hover:bg-[#4752c4]"
-                >
+              <EmptyState title="Belum bergabung dengan komunitas.">
+                <Link to="/community/discover" className={buttonClass}>
                   Jelajahi komunitas
                 </Link>
-              </div>
+              </EmptyState>
             )}
 
-            {!isLoading && !isError && ownedCommunities.length > 0 && (
-              <div className="space-y-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-[#949ba4]">
-                  Pemilik
-                </h3>
+            {!isLoading &&
+              !isError &&
+              groups.map((group) => (
+                <div key={group.label} className="space-y-1">
+                  <h3 className="px-2.5 text-xs font-medium text-[#949ba4]">
+                    {group.label}
+                  </h3>
 
-                {ownedCommunities.map((community) => (
-                  <CommunityItem
-                    key={community.id}
-                    id={community.id}
-                    name={community.name}
-                    description={community.description}
-                    iconUrl={community.iconUrl}
-                  />
-                ))}
-              </div>
-            )}
-
-            {!isLoading && !isError && memberCommunities.length > 0 && (
-              <div className="space-y-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-[#949ba4]">
-                  Anggota
-                </h3>
-
-                {memberCommunities.map((community) => (
-                  <CommunityItem
-                    key={community.id}
-                    id={community.id}
-                    name={community.name}
-                    description={community.description}
-                    iconUrl={community.iconUrl}
-                  />
-                ))}
-              </div>
-            )}
+                  {group.items.map((community) => (
+                    <Link
+                      key={community.id}
+                      to={`/community/${community.id}`}
+                      className={rowClass}
+                    >
+                      <Avatar name={community.name} imageUrl={community.iconUrl} />
+                      
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[15px] font-semibold">
+                          {community.name}
+                        </span>
+                        <span className="block truncate text-xs text-[#949ba4]">
+                          {community.description || 'Tidak ada deskripsi'}
+                        </span>
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              ))}
           </section>
 
-
-          <section className="space-y-3 rounded-lg border-[0.5px] border-[#2b2d31] bg-[#141518] p-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-xs font-bold uppercase tracking-wide text-[#b5bac1]">
-                Pesan Terbaru
-              </h2>
-
-              <Link
-                to="/dm"
-                className="text-xs font-medium text-[#00a8fc] hover:underline"
-              >
-                Buka DM
+          <section className={`${panelClass} space-y-4 p-4 sm:p-5`}>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className={headingClass}>Pesan terbaru</h2>
+              <Link to="/dm" className="text-sm font-medium hover:underline">
+                Lihat semua
               </Link>
             </div>
 
             {conversationsQuery.isLoading && (
-              <p className="py-4 text-center text-sm text-[#949ba4]">
-                Memuat percakapan...
-              </p>
+              <p className={mutedClass}>Memuat percakapan...</p>
             )}
 
             {conversationsQuery.isError && (
-              <div className="space-y-2">
-                <p className="text-sm text-[#f23f43]">
-                  {getApiErrorMessage(
-                    conversationsQuery.error,
-                    'Gagal memuat pesan terbaru.',
-                  )}
-                </p>
-
-                <button
-                  type="button"
-                  onClick={() => conversationsQuery.refetch()}
-                  className="text-xs text-[#a5acf7] hover:underline"
-                >
-                  Coba lagi
-                </button>
-              </div>
+              <ErrorState
+                message={getApiErrorMessage(
+                  conversationsQuery.error,
+                  'Gagal memuat pesan terbaru.',
+                )}
+                onRetry={() => conversationsQuery.refetch()}
+              />
             )}
 
             {!conversationsQuery.isLoading &&
               !conversationsQuery.isError &&
               conversations.length === 0 && (
-                <div className="rounded-lg border border-dashed border-[#4e5058] p-5 text-center">
-                  <p className="text-sm font-medium text-[#dbdee1]">
-                    Belum ada percakapan.
-                  </p>
-
-                  <p className="mt-1 text-xs text-[#949ba4]">
-                    Mulai percakapan dengan teman Anda.
-                  </p>
-
-                  <Link
-                    to="/friends"
-                    className="mt-3 inline-block rounded bg-[#5865f2] px-4 py-1.5 text-xs font-medium text-white transition hover:bg-[#4752c4]"
-                  >
+                <EmptyState title="Belum ada percakapan.">
+                  <Link to="/friends" className={buttonClass}>
                     Cari teman
                   </Link>
-                </div>
+                </EmptyState>
               )}
 
-            {!conversationsQuery.isLoading &&
-              !conversationsQuery.isError &&
-              conversations.length > 0 && (
-                <div className="space-y-1">
-                  {conversations.slice(0, 5).map((conversation) => {
-                    const participant = conversation.participant;
-
-                    return (
-                      <Link
-                        key={conversation.id}
-                        to={`/dm/${conversation.id}`}
-                        className="group flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-[#2b2d31]"
-                      >
-                        <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#404249] text-sm font-semibold text-white">
-                          {participant.avatarUrl ? (
-                            <img
-                              src={participant.avatarUrl}
-                              alt={participant.displayName}
-                              className="size-full object-cover"
-                            />
-                          ) : (
-                            participant.displayName.charAt(0).toUpperCase()
-                          )}
-                        </div>
-
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-[#dbdee1] group-hover:text-white">
-                            {participant.displayName}
-                          </p>
-
-                          <p className="truncate text-xs text-[#949ba4]">
-                            {conversation.latestMessage?.content ??
-                              'Mulai percakapan'}
-                          </p>
-                        </div>
-
-                        <span className="shrink-0 text-xs text-[#6d6f78]">
-                          <span className="sr-only">Buka percakapan</span>
-
-                        </span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
+            {!conversationsQuery.isLoading && !conversationsQuery.isError && (
+              <div className="space-y-1">
+                {conversations.slice(0, 5).map((conversation) => (
+                  <Link
+                    key={conversation.id}
+                    to={`/dm/${conversation.id}`}
+                    className={rowClass}
+                  >
+                    <Avatar
+                      name={conversation.participant.displayName}
+                      imageUrl={conversation.participant.avatarUrl}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold">
+                        {conversation.participant.displayName}
+                      </span>
+                      <span className="block truncate text-xs text-[#949ba4]">
+                        {conversation.latestMessage?.content ?? 'Mulai percakapan'}
+                      </span>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
           </section>
 
-          <OnlineFriendsSection />
-
+          <div className="xl:hidden">
+            <OnlineFriendsSection />
+          </div>
         </div>
 
-        <section className="space-y-2 rounded-lg bg-[#141518] border-[0.5px] border-[#2b2d31] p-4">
-          <div className="flex items-center justify-between">
-            <NotificationsPage />
-          </div>
+        <section className={`${panelClass} p-4 sm:p-5 [&>*]:w-full`}>
+          <NotificationsPage />
         </section>
       </div>
-
-      {/* <aside className="hidden w-60 shrink-0 border-l border-[#1f2023] bg-[#101113] p-4 xl:block">
-        <p className="text-xs font-bold uppercase tracking-wide text-[#b5bac1]">
-          Active Now
-        </p>
-
-        <p className="mt-2 text-sm text-[#949ba4]">
-          Teman yang sedang aktif.
-        </p>
-      </aside> */}
     </div>
   );
 }

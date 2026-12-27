@@ -1,176 +1,193 @@
-
+import { useState } from 'react';
 import { Link } from 'react-router';
 
 import { useMeCommunities } from '@/features/community/useMeCommunities';
+import CreateCommunityModal from './CreateCommunityModal';
 
-function CommunityCard({
-    community,
-}: {
-    community: {
-        id: string;
-        name: string;
-        description: string | null;
-        iconUrl: string | null;
-        visibility: 'public' | 'private';
-        createdAt: string;
-    };
-}) {
-    return (
-        <article className="flex flex-col overflow-hidden rounded-lg bg-[#2b2d31]">
-
-            <div className="flex flex-1 flex-col mt-4 p-4">
-                <div className="flex items-start gap-3">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#5865f2] text-lg font-bold text-white">
-                        {community.iconUrl ? (
-                            <img
-                                src={community.iconUrl}
-                                alt={community.name}
-                                className="h-full w-full object-cover"
-                            />
-                        ) : (
-                            community.name.charAt(0).toUpperCase()
-                        )}
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                        <h2 className="truncate font-semibold text-white">
-                            {community.name}
-                        </h2>
-
-                        <span className="text-xs text-[#949ba4]">
-                            {community.visibility === 'public'
-                                ? 'Publik'
-                                : 'Privat'}
-                        </span>
-                    </div>
-                </div>
-
-                <p className="mt-4 min-h-10 text-sm leading-5 text-[#b5bac1]">
-                    {community.description || 'Tidak ada deskripsi.'}
-                </p>
-
-                <p className="mt-3 text-xs text-[#80848e]">
-                    Dibuat{' '}
-                    {new Date(community.createdAt).toLocaleDateString('id-ID')}
-                </p>
-
-                <div className="mt-4 flex gap-2 border-t border-[#3f4147] pt-3">
-                    <Link
-                        to={`/community/${community.id}`}
-                        className="flex-1 rounded bg-[#4e5058] px-3 py-2 text-center text-xs font-semibold text-white hover:bg-[#6d6f78]"
-                    >
-                        Buka
-                    </Link>
-
-                    <Link
-                        to={`/community/${community.id}/settings`}
-                        className="flex-1 rounded bg-[#5865f2] px-3 py-2 text-center text-xs font-semibold text-white hover:bg-[#4752c4]"
-                    >
-                        Kelola
-                    </Link>
-                </div>
-            </div>
-        </article>
-    );
-}
+const buttonClass =
+    'rounded-lg border border-[#27272b] px-3 py-1.5 text-center text-sm font-medium text-white transition hover:bg-[#19191c]';
+const fieldClass =
+    'rounded-lg border border-[#27272b] bg-[#050506] px-3 py-2 text-base text-white outline-none focus:border-[#6d6f78] sm:text-sm';
 
 export default function MyCommunitiesPage() {
-    const {
-        data,
-        isLoading,
-        isError,
-        refetch,
-    } = useMeCommunities();
+    const { data, isLoading, isError, refetch } = useMeCommunities();
+    const [isCreating, setIsCreating] = useState(false);
+    const [tab, setTab] = useState<'owned' | 'joined'>('owned');
+    const [search, setSearch] = useState('');
+    const [sort, setSort] = useState<'newest' | 'name'>('newest');
+    const [visibility, setVisibility] = useState<'all' | 'public' | 'private'>('all');
+    const [copyStatus, setCopyStatus] = useState<{ id: string; ok: boolean } | null>(null);
 
-    const communities = (data?.items ?? []).filter(
-        (community) => community.isOwner,
-    );
+    const all = data?.items ?? [];
+    const owned = all.filter((community) => community.isOwner);
+    const joined = all.filter((community) => !community.isOwner);
+    const source = tab === 'owned' ? owned : joined;
+    const keyword = search.trim().toLowerCase();
+
+    const communities = source
+        .filter(
+            (community) =>
+                community.name.toLowerCase().includes(keyword) &&
+                (visibility === 'all' || community.visibility === visibility),
+        )
+        .sort((a, b) =>
+            sort === 'name'
+                ? a.name.localeCompare(b.name, 'id')
+                : Date.parse(b.createdAt) - Date.parse(a.createdAt),
+        );
+
+    async function copyLink(id: string) {
+        try {
+            await navigator.clipboard.writeText(`${window.location.origin}/community/${id}`);
+            setCopyStatus({ id, ok: true });
+        } catch {
+            setCopyStatus({ id, ok: false });
+        }
+    }
 
     return (
-        <main className="min-w-0 flex-1 overflow-y-auto bg-[#18191c] p-4 text-[#dbdee1] [scrollbar-color:#1a1b1e_#2b2d31] [scrollbar-width:thin] lg:p-6">
-            <div className="mx-auto max-w-5xl space-y-6">
+        <main className="min-w-0 flex-1 overflow-y-auto bg-[#0a0a0c] p-4 text-[#dbdee1] [scrollbar-width:thin] lg:p-8">
+            <div className="mx-auto max-w-4xl space-y-5">
                 <header className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-bold text-white">
-                            Komunitas Saya
-                        </h1>
-                        <p className="mt-1 text-sm text-[#949ba4]">
-                            Kelola komunitas yang Anda miliki.
-                        </p>
-                    </div>
-
-                    <Link
-                        to="/community/discover"
-                        className="rounded bg-[#5865f2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#4752c4]"
+                    <h1 className="text-2xl font-bold text-white">Komunitas Saya</h1>
+                    <button
+                        type="button"
+                        onClick={() => setIsCreating(true)}
+                        className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-black hover:bg-white/85"
                     >
-                        + Buat Komunitas
-                    </Link>
+                        Buat komunitas
+                    </button>
                 </header>
 
-                {isLoading && (
-                    <div className="rounded-lg bg-[#2b2d31] p-8 text-center text-sm text-[#949ba4]">
-                        Memuat komunitas...
-                    </div>
-                )}
+                <div className="flex gap-6 border-b border-[#19191c]">
+                    {(
+                        [
+                            ['owned', 'Saya kelola', owned.length],
+                            ['joined', 'Saya ikuti', joined.length],
+                        ] as const
+                    ).map(([id, label, count]) => (
+                        <button
+                            key={id}
+                            type="button"
+                            aria-pressed={tab === id}
+                            onClick={() => setTab(id)}
+                            className={`border-b-2 pb-3 text-sm font-semibold ${tab === id ? 'border-white text-white' : 'border-transparent text-[#949ba4] hover:text-white'}`}
+                        >
+                            {label} ({count})
+                        </button>
+                    ))}
+                </div>
+
+                <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto]">
+                    <input
+                        type="search"
+                        aria-label="Cari komunitas"
+                        placeholder="Cari nama komunitas"
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                        className={fieldClass}
+                    />
+                    <select
+                        aria-label="Visibilitas"
+                        value={visibility}
+                        onChange={(event) => setVisibility(event.target.value as typeof visibility)}
+                        className={fieldClass}
+                    >
+                        <option value="all">Semua visibilitas</option>
+                        <option value="public">Publik</option>
+                        <option value="private">Privat</option>
+                    </select>
+                    <select
+                        aria-label="Urutkan"
+                        value={sort}
+                        onChange={(event) => setSort(event.target.value as typeof sort)}
+                        className={fieldClass}
+                    >
+                        <option value="newest">Terbaru dibuat</option>
+                        <option value="name">Nama A–Z</option>
+                    </select>
+                </div>
+
+                {isLoading && <p className="text-sm text-[#949ba4]">Memuat komunitas...</p>}
 
                 {isError && (
-                    <div className="rounded-lg bg-[#2b2d31] p-6 text-center">
-                        <p className="text-sm text-[#f23f43]">
-                            Gagal memuat komunitas.
-                        </p>
-
-                        <button
-                            type="button"
-                            onClick={() => void refetch()}
-                            className="mt-3 rounded bg-[#4e5058] px-4 py-2 text-xs text-white hover:bg-[#6d6f78]"
-                        >
+                    <div role="alert" className="space-y-3">
+                        <p className="text-sm text-[#ff7a7d]">Gagal memuat komunitas.</p>
+                        <button type="button" onClick={() => void refetch()} className={buttonClass}>
                             Coba lagi
                         </button>
                     </div>
                 )}
 
                 {!isLoading && !isError && communities.length === 0 && (
-                    <div className="rounded-lg border border-dashed border-[#4e5058] bg-[#2b2d31] p-10 text-center">
-                        <h2 className="font-semibold text-white">
-                            Anda belum memiliki komunitas
-                        </h2>
-
-                        <p className="mt-2 text-sm text-[#949ba4]">
-                            Komunitas yang Anda buat akan ditampilkan di sini.
-                        </p>
-
-                        <Link
-                            to="/community/discover"
-                            className="mt-4 inline-block rounded bg-[#5865f2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#4752c4]"
-                        >
-                            Buat komunitas pertama
-                        </Link>
-                    </div>
+                    <p className="py-12 text-center text-sm text-[#949ba4]">
+                        {source.length > 0
+                            ? 'Tidak ada komunitas yang cocok.'
+                            : tab === 'owned'
+                              ? 'Anda belum memiliki komunitas.'
+                              : 'Anda belum mengikuti komunitas lain.'}
+                    </p>
                 )}
 
-                {!isLoading && !isError && communities.length > 0 && (
-                    <>
-                        <div className="flex items-center justify-between">
-                            <h2 className="text-xs font-bold uppercase tracking-wide text-[#b5bac1]">
-                                Komunitas yang dikelola
-                            </h2>
+                {!isLoading && !isError && (
+                    <ul className="divide-y divide-[#19191c]">
+                        {communities.map((community) => {
+                            const missing = [
+                                !community.iconUrl && 'ikon',
+                                !community.description && 'deskripsi',
+                            ].filter(Boolean);
 
-                            <span className="text-xs text-[#949ba4]">
-                                {communities.length} komunitas
-                            </span>
-                        </div>
+                            return (
+                                <li key={community.id} className="flex flex-wrap items-center gap-4 py-4">
+                                    <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#19191c] font-bold text-white">
+                                        {community.iconUrl ? (
+                                            <img src={community.iconUrl} alt="" className="size-full object-cover" />
+                                        ) : (
+                                            community.name.charAt(0).toUpperCase()
+                                        )}
+                                    </span>
 
-                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                            {communities.map((community) => (
-                                <CommunityCard
-                                    key={community.id}
-                                    community={community}
-                                />
-                            ))}
-                        </div>
-                    </>
+                                    <div className="min-w-0 flex-1 basis-48">
+                                        <h2 className="truncate font-semibold text-white">{community.name}</h2>
+                                        <p className="text-xs text-[#80848e]">
+                                            {community.visibility === 'public' ? 'Publik' : 'Privat'}, sejak{' '}
+                                            {new Date(community.createdAt).toLocaleDateString('id-ID')}
+                                        </p>
+                                        {community.isOwner && missing.length > 0 && (
+                                            <Link
+                                                to={`/community/${community.id}/settings`}
+                                                className="text-xs text-[#e0b34d] hover:underline"
+                                            >
+                                                Lengkapi {missing.join(' dan ')}
+                                            </Link>
+                                        )}
+                                    </div>
+
+                                    <div className="flex flex-wrap gap-2">
+                                        <Link to={`/community/${community.id}`} className={buttonClass}>
+                                            Buka
+                                        </Link>
+                                        <button type="button" onClick={() => void copyLink(community.id)} className={buttonClass}>
+                                            <span aria-live="polite">
+                                                {copyStatus?.id === community.id
+                                                    ? copyStatus.ok ? 'Tersalin' : 'Gagal menyalin'
+                                                    : 'Salin tautan'}
+                                            </span>
+                                        </button>
+                                        {community.isOwner && (
+                                            <Link to={`/community/${community.id}/settings`} className={buttonClass}>
+                                                Kelola
+                                            </Link>
+                                        )}
+                                    </div>
+                                </li>
+                            );
+                        })}
+                    </ul>
                 )}
             </div>
+
+            {isCreating && <CreateCommunityModal onClose={() => setIsCreating(false)} />}
         </main>
     );
 }

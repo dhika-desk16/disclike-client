@@ -1,92 +1,62 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-
-import { communityService } from '@/features/community/community.service';
-import type {
-  CommunityInvitation,
-  CreateInvitationResponse,
-} from '@/features/community/community.types';
-
-import { getApiErrorMessage } from '@/lib/api';
 import { useParams } from 'react-router';
 
-type InvitationStatus = 'Active' | 'Limit Reached' | 'Expired' | 'Revoked';
+import { communityService } from '@/features/community/community.service';
+import type { CommunityInvitation, CreateInvitationResponse } from '@/features/community/community.types';
+import { getApiErrorMessage } from '@/lib/api';
+import authBackground from '@/assets/pictures/bg/background1.jpg';
 
-const buildInvitationUrl = (code: string) =>
-  `${window.location.origin}/invite/${code}`;
+type InvitationStatus = 'active' | 'limit' | 'expired' | 'revoked';
 
-// Urutan tampil: Active paling atas, Revoked paling bawah
-const STATUS_ORDER: Record<InvitationStatus, number> = {
-  Active: 0,
-  'Limit Reached': 1,
-  Expired: 2,
-  Revoked: 3,
+const statusLabels: Record<InvitationStatus, string> = {
+  active: 'Aktif',
+  limit: 'Batas tercapai',
+  expired: 'Kedaluwarsa',
+  revoked: 'Dicabut',
 };
+const statusOrder: Record<InvitationStatus, number> = { active: 0, limit: 1, expired: 2, revoked: 3 };
 
-const getInvitationStatus = (
-  invitation: CommunityInvitation,
-  now: number,
-): InvitationStatus => {
-  if (invitation.revokedAt) return 'Revoked';
+const buildInvitationUrl = (code: string) => `${window.location.origin}/invite/${code}`;
+const formatDate = (date: string) =>
+  new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(date));
 
-  if (
-    invitation.maxUses !== null &&
-    invitation.useCount >= invitation.maxUses
-  ) {
-    return 'Limit Reached';
-  }
+function getStatus(invitation: CommunityInvitation, now: number): InvitationStatus {
+  if (invitation.revokedAt) return 'revoked';
+  if (invitation.maxUses !== null && invitation.useCount >= invitation.maxUses) return 'limit';
+  if (invitation.expiresAt && new Date(invitation.expiresAt).getTime() <= now) return 'expired';
+  return 'active';
+}
 
-  if (invitation.expiresAt && new Date(invitation.expiresAt).getTime() <= now) {
-    return 'Expired';
-  }
-
-  return 'Active';
-};
-
-const statusStyle: Record<InvitationStatus, string> = {
-  Active: 'bg-[#248046]/20 text-[#3ba55d]',
-  Revoked: 'bg-[#f23f43]/15 text-[#f23f43]',
-  Expired: 'bg-[#faa61a]/15 text-[#faa61a]',
-  'Limit Reached': 'bg-[#f0883e]/15 text-[#f0883e]',
-};
+const buttonClass =
+  'rounded-lg border border-[#27272b] px-3 py-2 text-sm font-semibold text-white transition hover:bg-[#1c1c21] disabled:cursor-not-allowed disabled:opacity-40';
+const primaryClass =
+  'rounded-lg bg-[#5865f2] text-white transition hover:bg-[#4752c4] px-4 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-40';
 
 export default function CommunityInvitationsPage() {
   const { communityId } = useParams<{ communityId: string }>();
 
   const [maxUses, setMaxUses] = useState('10');
   const [requiresApproval, setRequiresApproval] = useState(true);
-
   const [invitations, setInvitations] = useState<CommunityInvitation[]>([]);
-  const [createdInvitation, setCreatedInvitation] =
-    useState<CreateInvitationResponse | null>(null);
-
+  const [created, setCreated] = useState<CreateInvitationResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
-
   const [error, setError] = useState<string | null>(null);
   const [createError, setCreateError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
-  const [copiedInvitationId, setCopiedInvitationId] =
-    useState<string | null>(null);
-
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [revokingId, setRevokingId] = useState<string | null>(null);
   const [currentTime] = useState(() => Date.now());
 
-  const [revokingInvitationId, setRevokingInvitationId] =
-    useState<string | null>(null);
-
-  const [revokeError, setRevokeError] = useState<string | null>(null);
-
-  const sortedInvitations = useMemo(() => {
-    return [...invitations].sort((a, b) => {
-      const statusDiff =
-        STATUS_ORDER[getInvitationStatus(a, currentTime)] -
-        STATUS_ORDER[getInvitationStatus(b, currentTime)];
-
-      if (statusDiff !== 0) return statusDiff;
-
-      // Status sama: yang terbaru di atas
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-    });
-  }, [invitations, currentTime]);
+  const sorted = useMemo(
+    () =>
+      [...invitations].sort(
+        (a, b) =>
+          statusOrder[getStatus(a, currentTime)] - statusOrder[getStatus(b, currentTime)] ||
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      ),
+    [invitations, currentTime],
+  );
 
   const fetchInvitations = useCallback(async () => {
     if (!communityId) return;
@@ -95,10 +65,7 @@ export default function CommunityInvitationsPage() {
     setError(null);
 
     try {
-      const result =
-        await communityService.getCommunityInvitations(communityId);
-
-      setInvitations(result);
+      setInvitations(await communityService.getCommunityInvitations(communityId));
     } catch (err) {
       setError(getApiErrorMessage(err));
     } finally {
@@ -109,395 +76,214 @@ export default function CommunityInvitationsPage() {
   useEffect(() => {
     let isMounted = true;
 
-    const loadInvitations = async () => {
+    const load = async () => {
       if (!communityId) return;
 
       try {
-        const result =
-          await communityService.getCommunityInvitations(communityId);
-
+        const result = await communityService.getCommunityInvitations(communityId);
         if (isMounted) {
           setInvitations(result);
           setError(null);
         }
       } catch (err) {
-        if (isMounted) {
-          setError(getApiErrorMessage(err));
-        }
+        if (isMounted) setError(getApiErrorMessage(err));
       } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
+        if (isMounted) setIsLoading(false);
       }
     };
 
-    void loadInvitations();
+    void load();
 
     return () => {
       isMounted = false;
     };
   }, [communityId]);
 
-  // Reset status "Tersalin" setelah 2 detik
   useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 2000);
+    if (!copiedId) return;
+    const timer = setTimeout(() => setCopiedId(null), 2000);
     return () => clearTimeout(timer);
-  }, [copied]);
+  }, [copiedId]);
 
-  useEffect(() => {
-    if (!copiedInvitationId) return;
-    const timer = setTimeout(() => setCopiedInvitationId(null), 2000);
-    return () => clearTimeout(timer);
-  }, [copiedInvitationId]);
-
-  const handleCreateInvitation = async () => {
+  async function handleCreate() {
     if (!communityId) return;
 
-    const parsedMaxUses = Number(maxUses);
+    const parsed = Number(maxUses);
 
-    if (!Number.isInteger(parsedMaxUses) || parsedMaxUses < 1) {
-      setCreateError('Batas penggunaan minimal 1.');
-      return;
-    }
-
-    if (parsedMaxUses > 10000) {
-      setCreateError('Batas penggunaan maksimal 10.000.');
-      return;
-    }
+    if (!Number.isInteger(parsed) || parsed < 1) return setCreateError('Batas penggunaan minimal 1.');
+    if (parsed > 10000) return setCreateError('Batas penggunaan maksimal 10.000.');
 
     setIsCreating(true);
     setCreateError(null);
-    setCreatedInvitation(null);
-    setCopied(false);
+    setCreated(null);
+    setCopiedId(null);
 
     try {
-      const result = await communityService.createInvitation(communityId, {
-        maxUses: parsedMaxUses,
-        requiresApproval,
-      });
-
-      setCreatedInvitation(result);
-
+      setCreated(await communityService.createInvitation(communityId, { maxUses: parsed, requiresApproval }));
       await fetchInvitations();
     } catch (err) {
       setCreateError(getApiErrorMessage(err));
     } finally {
       setIsCreating(false);
     }
-  };
+  }
 
-  const handleCopyInvitation = async () => {
-    if (!createdInvitation) return;
-
+  async function copy(id: string, code: string) {
     try {
-      await navigator.clipboard.writeText(
-        buildInvitationUrl(createdInvitation.code),
-      );
-      setCopied(true);
+      await navigator.clipboard.writeText(buildInvitationUrl(code));
+      setCopiedId(id);
+      setActionError(null);
     } catch {
-      setCreateError('Gagal menyalin tautan undangan.');
+      setActionError('Gagal menyalin tautan undangan.');
     }
-  };
+  }
 
-  const handleCopyRowInvitation = async (invitation: CommunityInvitation) => {
-    try {
-      await navigator.clipboard.writeText(buildInvitationUrl(invitation.code));
-      setCopiedInvitationId(invitation.id);
-      setRevokeError(null);
-    } catch {
-      setRevokeError('Gagal menyalin tautan undangan.');
-    }
-  };
+  async function handleRevoke(invitationId: string) {
+    if (!communityId || revokingId) return;
+    if (!window.confirm('Apakah Anda yakin ingin mencabut undangan ini?')) return;
 
-  const handleRevokeInvitation = async (invitationId: string) => {
-    if (!communityId || revokingInvitationId) return;
-
-    const confirmed = window.confirm(
-      'Apakah Anda yakin ingin mencabut invitation ini?',
-    );
-
-    if (!confirmed) return;
-
-    setRevokingInvitationId(invitationId);
-    setRevokeError(null);
+    setRevokingId(invitationId);
+    setActionError(null);
 
     try {
-      const updatedInvitation = await communityService.revokeInvitation(
-        communityId,
-        invitationId,
-      );
-
-      setInvitations((current) =>
-        current.map((invitation) =>
-          invitation.id === invitationId ? updatedInvitation : invitation,
-        ),
-      );
+      const updated = await communityService.revokeInvitation(communityId, invitationId);
+      setInvitations((current) => current.map((item) => (item.id === invitationId ? updated : item)));
     } catch (err) {
-      setRevokeError(getApiErrorMessage(err));
+      setActionError(getApiErrorMessage(err));
     } finally {
-      setRevokingInvitationId(null);
+      setRevokingId(null);
     }
-  };
-
-  const formatDate = (date: string) => {
-    return new Intl.DateTimeFormat('id-ID', {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    }).format(new Date(date));
-  };
-
-  const labelClass =
-    'text-xs font-bold uppercase tracking-wide text-[#b5bac1]';
-
-  const thClass = 'whitespace-nowrap px-4 py-3';
-  const tdClass = 'whitespace-nowrap px-4 py-3';
+  }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-bold text-white">Invitations</h1>
-        <p className="mt-1 text-sm text-[#b5bac1]">
-          Kelola tautan undangan untuk bergabung ke komunitas.
-        </p>
-      </div>
+    <div className="mx-auto w-full max-w-6xl text-[#dbdee1]">
+      <header className="relative isolate flex min-h-40 flex-col justify-end overflow-hidden rounded-2xl p-6">
+        <img src={authBackground} alt="" className="absolute inset-0 -z-10 size-full object-cover object-left brightness-75" />
+        <h1 className="text-2xl font-bold text-white">Undangan</h1>
+        <p className="mt-1 text-sm text-white/80">Buat dan kelola tautan untuk mengajak orang bergabung.</p>
+      </header>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
-        {/* KOLOM KIRI: Generate invitation */}
-        <section className="space-y-4 rounded-lg bg-[#2b2d31] p-5 lg:sticky lg:top-6">
-          <div>
-            <h2 className="text-base font-semibold text-white">
-              Generate Invitation
-            </h2>
-            <p className="mt-1 text-sm text-[#b5bac1]">
-              Buat tautan undangan baru untuk komunitas ini.
-            </p>
-          </div>
+      <div className="mt-5 grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1fr)_16rem]">
+      <div className="min-w-0 space-y-4">
+      <section className="rounded-2xl border border-[#26262c] bg-[#18181c] p-5">
+        <h2 className="font-bold text-white">Buat tautan undangan</h2>
 
-          <div className="space-y-2">
-            <label htmlFor="invite-max-uses" className={labelClass}>
-              Batas Penggunaan
-            </label>
-
+        <div className="mt-4 flex flex-wrap items-end gap-4">
+          <label className="text-sm">
+            <span className="mb-2 block">Batas penggunaan</span>
             <input
-              id="invite-max-uses"
               type="number"
               min={1}
               max={10000}
               value={maxUses}
               onChange={(event) => setMaxUses(event.target.value)}
-              className="w-full rounded bg-[#101113] px-3 py-2.5 text-[15px] text-[#dbdee1] outline-none transition focus:ring-2 focus:ring-[#5865f2]"
+              className="w-36 rounded-lg border border-[#27272b] bg-[#050506] px-3 py-2.5 text-base text-white outline-none focus:border-[#8a8a93] sm:text-sm"
             />
+          </label>
 
-            <p className="text-xs text-[#949ba4]">
-              Jumlah maksimal penggunaan tautan undangan.
-            </p>
-          </div>
-
-          <label className="flex cursor-pointer items-center gap-3 rounded bg-[#101113] px-3 py-2.5">
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
             <input
               type="checkbox"
               checked={requiresApproval}
               onChange={(event) => setRequiresApproval(event.target.checked)}
-              className="size-4 accent-[#5865f2]"
+              className="size-4 accent-white"
             />
-
-            <span className="text-sm text-[#dbdee1]">
-              Memerlukan persetujuan admin
-            </span>
+            Perlu persetujuan admin
           </label>
 
-          {createError && (
-            <p role="alert" className="text-sm text-[#f23f43]">
-              {createError}
-            </p>
-          )}
-
-          <button
-            type="button"
-            onClick={handleCreateInvitation}
-            disabled={isCreating}
-            className="w-full rounded bg-[#5865f2] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#4752c4] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {isCreating ? 'Generating...' : 'Generate Invitation'}
+          <button type="button" onClick={() => void handleCreate()} disabled={isCreating} className={`${primaryClass} sm:ml-auto`}>
+            {isCreating ? 'Membuat...' : 'Buat tautan'}
           </button>
+        </div>
 
-          {createdInvitation && (
-            <div className="space-y-3 rounded-lg border border-[#3ba55d]/40 bg-[#3ba55d]/10 p-4">
-              <p className="text-sm font-medium text-[#3ba55d]">
-                Invitation berhasil dibuat.
-              </p>
+        {createError && <p role="alert" className="mt-3 text-sm text-[#ff7a7d]">{createError}</p>}
 
-              <div className="break-all rounded bg-[#101113] p-3 font-mono text-xs text-[#dbdee1]">
-                {buildInvitationUrl(createdInvitation.code)}
-              </div>
-
-              <button
-                type="button"
-                onClick={handleCopyInvitation}
-                className={`w-full rounded px-4 py-2 text-sm font-medium text-white transition ${copied ? 'bg-[#248046]' : 'bg-[#4e5058] hover:bg-[#6d6f78]'
-                  }`}
-              >
-                {copied ? 'Tersalin' : 'Copy Invitation Link'}
-              </button>
-            </div>
-          )}
-        </section>
-
-        {/* KOLOM KANAN: Daftar invitation */}
-        <section className="min-w-0 space-y-3">
-
-
-          {error && (
-            <div
-              role="alert"
-              className="rounded-lg border border-[#f23f43]/40 bg-[#f23f43]/10 p-4 text-sm text-[#f23f43]"
-            >
-              {error}
-            </div>
-          )}
-
-          {revokeError && (
-            <div
-              role="alert"
-              className="rounded-lg border border-[#f23f43]/40 bg-[#f23f43]/10 p-4 text-sm text-[#f23f43]"
-            >
-              {revokeError}
-            </div>
-          )}
-
-          {isLoading ? (
-            <div className="rounded-lg bg-[#2b2d31] p-8 text-center text-sm text-[#949ba4]">
-              Memuat daftar invitation...
-            </div>
-          ) : error ? null : sortedInvitations.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-[#4e5058] bg-[#2b2d31] p-8 text-center text-sm text-[#949ba4]">
-              Belum ada invitation untuk komunitas ini.
-            </div>
-          ) : (
-            <div className="overflow-x-auto rounded-lg bg-[#2b2d31] [scrollbar-color:#1a1b1e_#2b2d31] [scrollbar-width:thin]">
-              <table className="w-full min-w-[860px] text-sm">
-                <thead className="border-b border-[#3f4147]">
-                  <tr className="text-left text-xs font-bold uppercase tracking-wide text-[#949ba4]">
-                    <th className={thClass}>Status</th>
-                    <th className={thClass}>Link Invitation</th>
-                    <th className={thClass}>Penggunaan</th>
-                    <th className={thClass}>Persetujuan</th>
-                    <th className={thClass}>Kedaluwarsa</th>
-                    <th className={thClass}>Dibuat</th>
-                    <th className={`${thClass} text-right`}>Aksi</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {sortedInvitations.map((invitation) => {
-                    const status = getInvitationStatus(invitation, currentTime);
-                    const isActive = status === 'Active';
-                    const isRowCopied = copiedInvitationId === invitation.id;
-
-                    return (
-                      <tr
-                        key={invitation.id}
-                        className="border-b border-[#3f4147] text-[#dbdee1] transition-colors last:border-0 hover:bg-[#35373c]"
-                      >
-                        <td className={tdClass}>
-                          <span
-                            className={`inline-block whitespace-nowrap rounded-full px-2 py-1 text-xs font-medium ${statusStyle[status]}`}
-                          >
-                            {status}
-                          </span>
-                        </td>
-
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-2">
-                            <span
-                              title={buildInvitationUrl(invitation.code)}
-                              className="block max-w-[200px] truncate rounded bg-[#101113] px-2 py-1 font-mono text-xs text-[#b5bac1]"
-                            >
-                              /invite/{invitation.code}
-                            </span>
-
-                            <button
-                              type="button"
-                              onClick={() => handleCopyRowInvitation(invitation)}
-                              disabled={!isActive}
-                              title={
-                                isActive
-                                  ? 'Salin link invitation'
-                                  : 'Invitation tidak aktif'
-                              }
-                              className={`shrink-0 rounded px-3 py-1 text-xs font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-40 ${isRowCopied
-                                  ? 'bg-[#248046]'
-                                  : 'bg-[#4e5058] hover:bg-[#6d6f78]'
-                                }`}
-                            >
-                              {isRowCopied ? 'Tersalin' : 'Salin'}
-                            </button>
-                          </div>
-                        </td>
-
-                        <td className={tdClass}>
-                          {invitation.useCount} / {invitation.maxUses ?? '∞'}
-                        </td>
-
-                        <td className={tdClass}>
-                          {invitation.requiresApproval ? 'Ya' : 'Tidak'}
-                        </td>
-
-                        <td className={`${tdClass} text-[#b5bac1]`}>
-                          {invitation.expiresAt
-                            ? formatDate(invitation.expiresAt)
-                            : 'Tidak ada'}
-                        </td>
-
-                        <td className={`${tdClass} text-[#b5bac1]`}>
-                          {formatDate(invitation.createdAt)}
-                        </td>
-
-                        <td className={`${tdClass} text-right`}>
-                          {!invitation.revokedAt ? (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleRevokeInvitation(invitation.id)
-                              }
-                              disabled={revokingInvitationId !== null}
-                              className="rounded bg-[#da373c] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#a12828] disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                              {revokingInvitationId === invitation.id
-                                ? 'Revoking...'
-                                : 'Revoke'}
-                            </button>
-                          ) : (
-                            <span className="text-xs text-[#80848e]">
-                              Tidak tersedia
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="mt-1 text-sm text-[#949ba4]">
-                {invitations.length} invitation ditemukan.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={fetchInvitations}
-              disabled={isLoading}
-              className="shrink-0 rounded bg-[#4e5058] px-4 py-1.5 text-xs font-medium text-white transition hover:bg-[#6d6f78] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {isLoading ? 'Loading...' : 'Refresh'}
+        {created && (
+          <div role="status" className="mt-4 flex items-center gap-2 rounded-xl border border-[#3a3a42] bg-[#050506] p-2 pl-4">
+            <span className="min-w-0 flex-1 truncate font-mono text-sm text-white">{buildInvitationUrl(created.code)}</span>
+            <button type="button" onClick={() => void copy('new', created.code)} className={primaryClass}>
+              {copiedId === 'new' ? 'Tersalin' : 'Salin'}
             </button>
           </div>
-        </section>
+        )}
+      </section>
+
+      <div className="rounded-2xl border border-[#26262c] bg-[#18181c] overflow-hidden">
+      <div className="flex items-center justify-between border-b border-[#26262c] px-5 py-3">
+        <h2 className="text-sm font-semibold text-white">{invitations.length} undangan</h2>
+        <button type="button" onClick={() => void fetchInvitations()} disabled={isLoading} className="text-sm text-[#949ba4] hover:text-white">
+          {isLoading ? 'Memuat...' : 'Muat ulang'}
+        </button>
+      </div>
+
+      {(error || actionError) && (
+        <p role="alert" className="px-5 pt-3 text-sm text-[#ff7a7d]">{error || actionError}</p>
+      )}
+
+      {isLoading ? (
+        <p className="py-12 text-center text-sm text-[#949ba4]">Memuat daftar undangan...</p>
+      ) : error ? null : sorted.length === 0 ? (
+        <p className="py-12 text-center text-sm text-[#949ba4]">Belum ada undangan untuk komunitas ini.</p>
+      ) : (
+        <ul className="divide-y divide-[#26262c]">
+          {sorted.map((invitation) => {
+            const status = getStatus(invitation, currentTime);
+            const isActive = status === 'active';
+
+            return (
+              <li key={invitation.id} className="flex flex-wrap items-center gap-3 px-5 py-4 hover:bg-[#232329]">
+                <span className={`size-2.5 shrink-0 rounded-full ${isActive ? 'bg-[#23a55a]' : 'bg-[#52525b]'}`} />
+
+                <div className="min-w-0 flex-1 basis-56">
+                  <p className={`truncate font-mono text-sm font-semibold ${isActive ? 'text-white' : 'text-[#71717a]'}`}>
+                    /invite/{invitation.code}
+                  </p>
+                  <p className="mt-1 text-xs text-[#949ba4]">
+                    {statusLabels[status]}, dipakai {invitation.useCount} dari {invitation.maxUses ?? '∞'},{' '}
+                    {invitation.requiresApproval ? 'perlu persetujuan' : 'tanpa persetujuan'}
+                  </p>
+                  <p className="text-xs text-[#71717a]">
+                    Dibuat {formatDate(invitation.createdAt)}, kedaluwarsa{' '}
+                    {invitation.expiresAt ? formatDate(invitation.expiresAt) : 'tidak ada'}
+                  </p>
+                </div>
+
+                <div className="flex gap-2">
+                  <button type="button" className={buttonClass} disabled={!isActive} onClick={() => void copy(invitation.id, invitation.code)}>
+                    {copiedId === invitation.id ? 'Tersalin' : 'Salin'}
+                  </button>
+                  {!invitation.revokedAt && (
+                    <button type="button" className={`${buttonClass} !text-[#ff7a7d]`} disabled={revokingId !== null} onClick={() => void handleRevoke(invitation.id)}>
+                      {revokingId === invitation.id ? 'Mencabut...' : 'Cabut'}
+                    </button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      </div>
+      </div>
+
+        <aside className="order-first rounded-2xl border border-[#26262c] bg-[#18181c] p-5 xl:order-none xl:sticky xl:top-0">
+          <h2 className="text-sm font-semibold text-white">Ringkasan</h2>
+          <dl className="mt-3 grid grid-cols-2 gap-3 xl:grid-cols-1">
+            {(
+              [
+                ['Aktif', invitations.filter((item) => getStatus(item, currentTime) === 'active').length],
+                ['Tidak aktif', invitations.filter((item) => getStatus(item, currentTime) !== 'active').length],
+                ['Total dipakai', invitations.reduce((sum, item) => sum + item.useCount, 0)],
+                ['Perlu persetujuan', invitations.filter((item) => item.requiresApproval).length],
+              ] as const
+            ).map(([label, value]) => (
+              <div key={label} className="flex items-center justify-between gap-2 text-sm">
+                <dt className="text-[#949ba4]">{label}</dt>
+                <dd className="font-bold tabular-nums text-white">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </aside>
       </div>
     </div>
   );

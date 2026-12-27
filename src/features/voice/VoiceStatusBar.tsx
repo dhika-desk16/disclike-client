@@ -23,7 +23,7 @@ export function VoiceStatusBar() {
       : 'Suara terhubung';
 
   return (
-    <div className="shrink-0 border-t border-[#1f2023] bg-[#232428] px-3 py-2">
+    <div className="shrink-0 border-t border-[#1f2023] bg-[#121315] px-3 py-2">
       <div className="flex items-center gap-2">
         <Link
           to={`/community/${session.communityId}/voice/${session.channelId}`}

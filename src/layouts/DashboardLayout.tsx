@@ -1,13 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { NavLink, Outlet } from "react-router";
 
 import { useMeCommunities } from "@/features/community/useMeCommunities";
 import { useNotificationSocket } from "@/features/notification/useNotificationSocket";
 import { NavDrawerContext } from "./navDrawerContext";
-
-const railClass = ({ isActive }: { isActive: boolean }) =>
-  `flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden text-base font-semibold text-white transition-all duration-200 hover:rounded-2xl hover:bg-[#5865f2] ${isActive ? "rounded-2xl bg-[#5865f2]" : "rounded-[24px] bg-[#18191c]"
-  }`;
+import { CommunityIconImage } from "@/features/community/CommunityIconImage";
 
 function RailItem({
   to,
@@ -20,7 +17,7 @@ function RailItem({
   end?: boolean;
   title: string;
   onClick?: () => void;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <NavLink
@@ -34,27 +31,32 @@ function RailItem({
       {({ isActive }) => (
         <>
           <span
-            className={`absolute left-0 top-1/2 w-1 -translate-y-1/2 rounded-r-full bg-white transition-all ${isActive ? "h-10" : "h-0 group-hover:h-5"
-              }`}
+            className={`absolute left-0 top-1/2 w-1 -translate-y-1/2 rounded-r-full bg-white transition-all ${isActive ? "h-9" : "h-0 group-hover:h-5"}`}
           />
-          <span className={railClass({ isActive })}>{children}</span>
+          <span
+            className={`flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl text-sm font-semibold transition-colors group-hover:bg-[#222227] group-hover:text-white ${isActive ? "bg-[#222227] text-white" : "bg-[#121215] text-[#dbdee1]"}`}
+          >
+            {children}
+          </span>
         </>
       )}
     </NavLink>
   );
 }
 
-function MenuIcon() {
+function Icon({ path }: { path: string }) {
   return (
     <svg
+      aria-hidden="true"
       viewBox="0 0 24 24"
-      className="h-5 w-5"
+      className="size-5"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
       strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      <path d="M4 6h16M4 12h16M4 18h16" />
+      <path d={path} />
     </svg>
   );
 }
@@ -63,9 +65,7 @@ export default function DashboardLayout() {
   useNotificationSocket();
 
   const { data, isLoading, isError, refetch } = useMeCommunities();
-
   const communities = data?.items ?? [];
-
   const [navOpen, setNavOpen] = useState(false);
 
   const drawer = useMemo(
@@ -90,22 +90,20 @@ export default function DashboardLayout() {
 
   return (
     <NavDrawerContext.Provider value={drawer}>
-      <div className="flex h-dvh overflow-hidden bg-[#101113] text-[#dbdee1] max-md:flex-col md:min-h-[600px]">
-        {/* Top bar mobile */}
-        <header className="flex h-11 shrink-0 items-center gap-2 border-b border-[#1f2023] bg-[#101113] px-2 md:hidden">
+      <div className="flex h-dvh overflow-hidden bg-[#050506] text-[#dbdee1] max-md:flex-col md:min-h-[600px]">
+        <header className="flex h-11 shrink-0 items-center gap-2 border-b border-[#19191c] px-2 md:hidden">
           <button
             type="button"
             onClick={drawer.toggle}
             aria-label="Buka menu navigasi"
             aria-expanded={navOpen}
-            className="flex h-9 w-9 items-center justify-center rounded text-[#b5bac1] transition hover:bg-[#35373c] hover:text-white"
+            className="flex size-9 items-center justify-center rounded-lg text-[#b5bac1] hover:bg-[#121215] hover:text-white"
           >
-            <MenuIcon />
+            <Icon path="M4 6h16M4 12h16M4 18h16" />
           </button>
-          <span className="text-sm font-semibold text-white">Menu</span>
+          <span className="text-sm font-semibold text-white">Disclike</span>
         </header>
 
-        {/* Backdrop mobile */}
         {navOpen && (
           <div
             className="fixed inset-0 z-30 bg-black/60 md:hidden"
@@ -116,22 +114,13 @@ export default function DashboardLayout() {
 
         <nav
           aria-label="Komunitas"
-          className={`fixed inset-y-0 left-0 z-40 flex w-[72px] shrink-0 flex-col items-center gap-2 overflow-y-auto bg-[#101113] py-3 transition-transform duration-200 [scrollbar-width:none] md:static md:z-auto md:translate-x-0 ${navOpen ? "translate-x-0" : "-translate-x-full"
-            }`}
+          className={`fixed inset-y-0 left-0 z-40 flex w-[72px] shrink-0 flex-col items-center gap-2 overflow-y-auto bg-[#050506] py-3 transition-transform duration-200 [scrollbar-width:none] md:static md:z-auto md:translate-x-0 ${navOpen ? "translate-x-0" : "-translate-x-full"}`}
         >
-          <RailItem to="/" end title="Home">
-            D
+          <RailItem to="/" end title="Beranda" onClick={drawer.close}>
+            <Icon path="m3 11 9-8 9 8M5 10v10h14V10" />
           </RailItem>
 
-          <RailItem
-            to="/community/manage"
-            title="Komunitas Saya"
-            onClick={drawer.close}
-          >
-            <span className="text-xl">⚙</span>
-          </RailItem>
-
-          <hr className="my-1 h-0.5 w-8 shrink-0 rounded border-0 bg-[#35363c]" />
+          <span className="h-px w-8 shrink-0 bg-[#19191c]" />
 
           {isLoading && <span className="text-xs text-[#949ba4]">...</span>}
 
@@ -140,7 +129,8 @@ export default function DashboardLayout() {
               type="button"
               onClick={() => void refetch()}
               title="Gagal memuat komunitas. Klik untuk mencoba lagi."
-              className="flex h-12 w-12 items-center justify-center rounded-full bg-red-500/20 text-sm text-red-300"
+              aria-label="Muat ulang komunitas"
+              className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-red-500/15 text-sm text-red-300"
             >
               !
             </button>
@@ -154,24 +144,21 @@ export default function DashboardLayout() {
                 to={`/community/${community.id}`}
                 title={community.name}
               >
-                {community.iconUrl ? (
-                  <img
-                    src={community.iconUrl}
-                    alt=""
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  community.name.trim().charAt(0).toUpperCase() || "?"
-                )}
+                <CommunityIconImage
+                  communityId={community.id}
+                  hasIcon={Boolean(community.iconUrl)}
+                  className="flex size-full items-center justify-center overflow-hidden text-sm font-semibold"
+                  fallback={community.name.trim().charAt(0).toUpperCase() || '?'}
+                />
               </RailItem>
             ))}
 
-          <RailItem
-            to="/community/discover"
-            title="Discover Communities"
-            onClick={drawer.close}
-          >
-            <span className="text-2xl text-[#3ba55d]">+</span>
+          <RailItem to="/community/discover" title="Jelajahi komunitas" onClick={drawer.close}>
+            <Icon path="M12 5v14M5 12h14" />
+          </RailItem>
+
+          <RailItem to="/community/manage" title="Kelola komunitas" onClick={drawer.close}>
+            <Icon path="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4" />
           </RailItem>
         </nav>
 

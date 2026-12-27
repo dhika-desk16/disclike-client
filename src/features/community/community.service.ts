@@ -60,6 +60,22 @@ export const communityService = {
         return getApiData(response);
     },
 
+
+    async getCommunityIcon(communityId: string): Promise<Blob> {
+        const response = await api.get<Blob>(
+            `/community/${communityId}/icon`,
+            {
+                responseType: 'blob',
+                headers: {
+                    Accept: 'image/*',
+                },
+            },
+        );
+
+        return response.data;
+    },
+
+
     async getCommunityChannels(
         communityId: string,
     ): Promise<CommunityChannelsResponse> {
@@ -122,7 +138,24 @@ export const communityService = {
     async createCommunity(
         payload: CreateCommunityRequest,
     ): Promise<CommunityDetail> {
-        const response = await api.post('/community', payload);
+        const formData = new FormData();
+
+        formData.append('name', payload.name);
+        formData.append('visibility', payload.visibility);
+
+        if (payload.description) {
+            formData.append('description', payload.description);
+        }
+
+        if (payload.iconFile) {
+            formData.append('file', payload.iconFile);
+        }
+
+        const response = await api.post('/community', formData, {
+            headers: {
+                'Content-Type': undefined,
+            },
+        });
 
         return getApiData(response);
     },
