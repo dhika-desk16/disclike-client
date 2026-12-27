@@ -22,7 +22,8 @@
 
 <br />
 
-<img src="https://github.com/user-attachments/assets/fd31f374-32ac-446c-8cd0-ee81369a0f3e" alt="Dashboard Disclike" width="100%" />
+<img src="https://github.com/user-attachments/assets/4310682b-b042-4578-86e1-e4c24dcfd828" alt="Dashboard Disclike" width="100%" />
+
 
 <sub>Dashboard: daftar komunitas, saluran teks dan suara, kartu anggota, serta pengaturan.</sub>
 
@@ -72,7 +73,13 @@
     <th colspan="2">Invitation</th>
   </tr>
   <tr>
-    <td colspan="2" align="center"><img src="https://github.com/user-attachments/assets/ded46860-a7cd-4c2f-8a74-29b6d0561c21" alt="Undangan Komunitas" width="50%" /></td>
+    <td colspan="2" align="center"><img src="https://github.com/user-attachments/assets/b500368d-88cb-40e6-a6c5-11d795f33a7f" alt="Undangan Komunitas" width="50%" /></td>
+  </tr>
+<tr>
+    <th colspan="2">Dashboard</th>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="https://github.com/user-attachments/assets/4310682b-b042-4578-86e1-e4c24dcfd828" alt="Dashboard" width="50%" /></td>
   </tr>
 </table>
 
