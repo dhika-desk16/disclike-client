@@ -12,6 +12,11 @@ import { useDeleteCommunityChannelCategory } from '@/features/community/useDelet
 import { useNavDrawer } from './navDrawerContext';
 import { UserPanel } from '@/features/user/UserPanel';
 import { CommunityIconImage } from '@/features/community/CommunityIconImage';
+import { closestCenter, DndContext, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
+import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { useUpdateCommunityChannel } from '@/features/community/useUpdateCommunityChannel';
+import { SortableItem } from '@/features/community/SortableItem';
+import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
     `group flex items-center gap-1.5 rounded px-2 py-[6px] text-[15px] font-medium transition ${isActive
@@ -160,6 +165,149 @@ export default function CommunityLayout() {
             setDeletingCategory(null);
         } catch { /* empty */ }
     }
+
+    const updateChannelMutation = useUpdateCommunityChannel(communityId);
+
+    const sensors = useSensors(
+        useSensor(PointerSensor, {
+            activationConstraint: { distance: 5 },
+        }),
+        useSensor(KeyboardSensor, {
+            coordinateGetter: sortableKeyboardCoordinates,
+        }),
+    );
+
+    async function handleDragEnd(event: DragEndEvent) {
+        const { active, over } = event;
+
+        if (!over || active.id === over.id) return;
+
+        const activeId = String(active.id);
+        const overId = String(over.id);
+
+        // Urutan kategori.
+        if (activeId.startsWith('category:') && overId.startsWith('category:')) {
+            const activeCategoryId = activeId.replace('category:', '');
+            const overCategoryId = overId.replace('category:', '');
+
+            const oldIndex = categories.findIndex(
+                (item) => item.id === activeCategoryId,
+            );
+            const newIndex = categories.findIndex(
+                (item) => item.id === overCategoryId,
+            );
+
+            if (oldIndex < 0 || newIndex < 0) return;
+
+            const reordered = arrayMove(categories, oldIndex, newIndex);
+
+            try {
+                await Promise.all(
+                    reordered.map((category, position) =>
+                        updateCategoryMutation.mutateAsync({
+                            categoryId: category.id,
+                            payload: { position },
+                        }),
+                    ),
+                );
+            } catch {
+                await refetchCategories();
+            }
+
+            return;
+        }
+
+        // Urutan channel dalam kelompok kategori dan tipe yang sama.
+        if (!activeId.startsWith('channel:') || !overId.startsWith('channel:')) {
+            return;
+        }
+
+        const activeChannelId = activeId.replace('channel:', '');
+        const overChannelId = overId.replace('channel:', '');
+
+        const activeChannel = channels.find(
+            (item) => item.id === activeChannelId,
+        );
+        const overChannel = channels.find(
+            (item) => item.id === overChannelId,
+        );
+
+        if (
+            !activeChannel ||
+            !overChannel ||
+            activeChannel.categoryId !== overChannel.categoryId ||
+            activeChannel.type !== overChannel.type
+        ) {
+            return;
+        }
+
+        const group = channels.filter(
+            (item) =>
+                item.categoryId === activeChannel.categoryId &&
+                item.type === activeChannel.type,
+        );
+
+        const oldIndex = group.findIndex((item) => item.id === activeChannelId);
+        const newIndex = group.findIndex((item) => item.id === overChannelId);
+
+        if (oldIndex < 0 || newIndex < 0) return;
+
+        const reordered = arrayMove(group, oldIndex, newIndex);
+
+        try {
+            await Promise.all(
+                reordered.map((channel, position) =>
+                    updateChannelMutation.mutateAsync({
+                        channelId: channel.id,
+                        payload: { position },
+                    }),
+                ),
+            );
+        } catch {
+            await refetchChannels();
+        }
+    }
+
+    type CategoryMoveDirection = 'up' | 'down';
+
+    const handleMoveCategory = async (
+        categoryId: string,
+        direction: CategoryMoveDirection,
+    ) => {
+        const currentIndex = categories.findIndex(
+            (category) => category.id === categoryId,
+        );
+
+        if (currentIndex === -1) return;
+
+        const targetIndex =
+            direction === 'up' ? currentIndex - 1 : currentIndex + 1;
+
+        if (targetIndex < 0 || targetIndex >= categories.length) return;
+
+        const currentCategory = categories[currentIndex];
+        const targetCategory = categories[targetIndex];
+
+        try {
+            await updateCategoryMutation.mutateAsync({
+                categoryId: currentCategory.id,
+                payload: {
+                    position: targetCategory.position,
+                },
+            });
+
+            await updateCategoryMutation.mutateAsync({
+                categoryId: targetCategory.id,
+                payload: {
+                    position: currentCategory.position,
+                },
+            });
+        } catch (error) {
+            console.error('Gagal mengubah urutan kategori:', error);
+
+            await refetchCategories();
+        }
+    };
 
     const {
         data: community,
@@ -333,138 +481,273 @@ export default function CommunityLayout() {
                                     +
                                 </button>
                             </div>
-                            {groupedCategories.map((category) => (
-                                <section key={category.id}>
-                                    <div className="group flex items-center justify-between gap-2 px-1 pb-1">
-                                        <p className="min-w-0 truncate text-xs font-semibold uppercase tracking-wide text-[#949ba4]">
-                                            {category.name}
+
+                            <DndContext
+                                sensors={sensors}
+                                collisionDetection={closestCenter}
+                                onDragEnd={handleDragEnd}
+                            >
+                                {/* Kategori */}
+                                <SortableContext
+                                    items={categories.map(
+                                        (category) => `category:${category.id}`,
+                                    )}
+                                    strategy={verticalListSortingStrategy}
+                                >
+                                    {/* Kategori */}
+                                    <div className="space-y-4">
+                                        {groupedCategories.map((category, index) => (
+                                            <section key={category.id}>
+                                                {/* Header kategori */}
+                                                <div className="group flex items-center justify-between gap-2 px-1 pb-1">
+                                                    <p className="min-w-0 truncate text-xs font-semibold uppercase tracking-wide text-[#949ba4]">
+                                                        {category.name}
+                                                    </p>
+
+                                                    <div className="flex shrink-0 items-center gap-1">
+                                                        {/* Naikkan kategori */}
+                                                        <button
+                                                            type="button"
+                                                            disabled={
+                                                                index === 0 ||
+                                                                updateCategoryMutation.isPending
+                                                            }
+                                                            onClick={() =>
+                                                                handleMoveCategory(category.id, 'up')
+                                                            }
+                                                            title="Naikkan kategori"
+                                                            aria-label={`Naikkan kategori ${category.name}`}
+                                                            className="
+                                                                rounded p-1 text-[#949ba4]
+                                                                transition hover:bg-[#35373c]
+                                                                hover:text-white
+                                                                disabled:cursor-not-allowed
+                                                                disabled:opacity-30
+                                                            "
+                                                        >
+                                                            <ChevronUpIcon />
+                                                        </button>
+
+                                                        {/* Turunkan kategori */}
+                                                        <button
+                                                            type="button"
+                                                            disabled={
+                                                                index === groupedCategories.length - 1 ||
+                                                                updateCategoryMutation.isPending
+                                                            }
+                                                            onClick={() =>
+                                                                handleMoveCategory(category.id, 'down')
+                                                            }
+                                                            title="Turunkan kategori"
+                                                            aria-label={`Turunkan kategori ${category.name}`}
+                                                            className="
+                            rounded p-1 text-[#949ba4]
+                            transition hover:bg-[#35373c]
+                            hover:text-white
+                            disabled:cursor-not-allowed
+                            disabled:opacity-30
+                        "
+                                                        >
+                                                            <ChevronDownIcon />
+                                                        </button>
+
+                                                        {/* Edit */}
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => openEditCategoryDialog(category)}
+                                                            title="Edit kategori"
+                                                            aria-label={`Edit kategori ${category.name}`}
+                                                            className="rounded px-1 text-xs text-[#949ba4] hover:bg-[#35373c] hover:text-white"
+                                                        >
+                                                            Edit
+                                                        </button>
+
+                                                        {/* Hapus */}
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => {
+                                                                deleteCategoryMutation.reset();
+                                                                setDeletingCategory(category);
+                                                            }}
+                                                            title="Hapus kategori"
+                                                            aria-label={`Hapus kategori ${category.name}`}
+                                                            className="rounded px-1 text-xs text-[#ed4245] hover:bg-[#35373c]"
+                                                        >
+                                                            Hapus
+                                                        </button>
+                                                    </div>
+                                                </div>
+
+                                                <nav
+                                                    aria-label={category.name}
+                                                    className="space-y-0.5 border-b border-[#19191c]"
+                                                >
+                                                    {/* Channel teks */}
+                                                    <SortableContext
+                                                        items={category.textChannels.map(
+                                                            (channel) => `channel:${channel.id}`,
+                                                        )}
+                                                        strategy={verticalListSortingStrategy}
+                                                    >
+                                                        {category.textChannels.map((channel) => (
+                                                            <SortableItem
+                                                                key={channel.id}
+                                                                id={`channel:${channel.id}`}
+                                                                label={`Geser channel ${channel.name}`}
+                                                                className="group relative"
+                                                            >
+                                                                {(dragHandle) => (
+                                                                    <>
+                                                                        {dragHandle}
+
+                                                                        <NavLink
+                                                                            to={`${base}/channel/${channel.id}`}
+                                                                            className={`${navClass} pl-6`}
+                                                                            onClick={closeDrawer}
+                                                                        >
+                                                                            <HashIcon />
+                                                                            <span className="truncate">
+                                                                                {channel.name}
+                                                                            </span>
+                                                                        </NavLink>
+                                                                    </>
+                                                                )}
+                                                            </SortableItem>
+                                                        ))}
+                                                    </SortableContext>
+
+                                                    {/* Channel suara */}
+                                                    <SortableContext
+                                                        items={category.voiceChannels.map(
+                                                            (channel) => `channel:${channel.id}`,
+                                                        )}
+                                                        strategy={verticalListSortingStrategy}
+                                                    >
+                                                        {category.voiceChannels.map((channel) => (
+                                                            <SortableItem
+                                                                key={channel.id}
+                                                                id={`channel:${channel.id}`}
+                                                                label={`Geser channel ${channel.name}`}
+                                                                className="group relative"
+                                                            >
+                                                                {(dragHandle) => (
+                                                                    <>
+                                                                        {dragHandle}
+
+                                                                        <NavLink
+                                                                            to={`${base}/voice/${channel.id}`}
+                                                                            className={`${navClass} pl-6`}
+                                                                            onClick={closeDrawer}
+                                                                        >
+                                                                            <VoiceIcon />
+                                                                            <span className="truncate">
+                                                                                {channel.name}
+                                                                            </span>
+                                                                        </NavLink>
+                                                                    </>
+                                                                )}
+                                                            </SortableItem>
+                                                        ))}
+                                                    </SortableContext>
+
+                                                    {category.textChannels.length === 0 &&
+                                                        category.voiceChannels.length === 0 && (
+                                                            <p className="px-2 py-1 text-xs text-[#80848e]">
+                                                                Belum ada channel.
+                                                            </p>
+                                                        )}
+                                                </nav>
+                                            </section>
+                                        ))}
+                                    </div>
+                                </SortableContext>
+
+                                {/* Uncategorized */}
+                                {uncategorizedChannels.length > 0 && (
+                                    <section>
+                                        <p className="px-1 pb-1 text-xs font-semibold uppercase tracking-wide text-[#949ba4]">
+                                            Uncategorized
                                         </p>
 
-                                        {/* Mobile (tanpa hover): selalu terlihat. Desktop: muncul saat hover/fokus */}
-                                        <div className="flex shrink-0 items-center gap-1 transition focus-within:opacity-100 md:opacity-0 md:group-hover:opacity-100">
-                                            <button
-                                                type="button"
-                                                onClick={() => openEditCategoryDialog(category)}
-                                                title="Edit kategori"
-                                                aria-label={`Edit kategori ${category.name}`}
-                                                className="rounded px-1 text-xs text-[#949ba4] hover:bg-[#35373c] hover:text-white"
+                                        <nav
+                                            aria-label="Uncategorized channels"
+                                            className="space-y-0.5"
+                                        >
+                                            <SortableContext
+                                                items={uncategorizedTextChannels.map(
+                                                    (channel) => `channel:${channel.id}`,
+                                                )}
+                                                strategy={verticalListSortingStrategy}
                                             >
-                                                Edit
-                                            </button>
+                                                {uncategorizedTextChannels.map((channel) => (
+                                                    <SortableItem
+                                                        key={channel.id}
+                                                        id={`channel:${channel.id}`}
+                                                        label={`Geser channel ${channel.name}`}
+                                                        className="group relative"
+                                                    >
+                                                        {(dragHandle) => (
+                                                            <>
+                                                                {dragHandle}
 
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    deleteCategoryMutation.reset();
-                                                    setDeletingCategory(category);
-                                                }}
-                                                title="Hapus kategori"
-                                                aria-label={`Hapus kategori ${category.name}`}
-                                                className="rounded px-1 text-xs text-[#ed4245] hover:bg-[#35373c]"
+                                                                <NavLink
+                                                                    to={`${base}/channel/${channel.id}`}
+                                                                    className={`${navClass} pl-6`}
+                                                                    onClick={closeDrawer}
+                                                                >
+                                                                    <HashIcon />
+                                                                    <span className="truncate">
+                                                                        {channel.name}
+                                                                    </span>
+                                                                </NavLink>
+                                                            </>
+                                                        )}
+                                                    </SortableItem>
+                                                ))}
+                                            </SortableContext>
+
+                                            <SortableContext
+                                                items={uncategorizedVoiceChannels.map(
+                                                    (channel) => `channel:${channel.id}`,
+                                                )}
+                                                strategy={verticalListSortingStrategy}
                                             >
-                                                Hapus
-                                            </button>
-                                        </div>
-                                    </div>
+                                                {uncategorizedVoiceChannels.map((channel) => (
+                                                    <SortableItem
+                                                        key={channel.id}
+                                                        id={`channel:${channel.id}`}
+                                                        label={`Geser channel ${channel.name}`}
+                                                        className="group relative"
+                                                    >
+                                                        {(dragHandle) => (
+                                                            <>
+                                                                {dragHandle}
 
-                                    <nav
-                                        aria-label={category.name}
-                                        className="space-y-0.5 border-b border-[#19191c]"
-                                    >
-                                        {category.textChannels.map(
-                                            (channel) => (
-                                                <NavLink
-                                                    key={channel.id}
-                                                    to={`${base}/channel/${channel.id}`}
-                                                    className={navClass}
-                                                    onClick={closeDrawer}
-                                                >
-                                                    <HashIcon />
-                                                    <span className="truncate">
-                                                        {channel.name}
-                                                    </span>
-                                                </NavLink>
-                                            ),
-                                        )}
-
-                                        {category.voiceChannels.map(
-                                            (channel) => (
-                                                <NavLink
-                                                    key={channel.id}
-                                                    to={`${base}/voice/${channel.id}`}
-                                                    className={navClass}
-                                                    onClick={closeDrawer}
-                                                >
-                                                    <VoiceIcon />
-                                                    <span className="truncate">
-                                                        {channel.name}
-                                                    </span>
-                                                </NavLink>
-                                            ),
-                                        )}
-
-                                        {category.textChannels.length === 0 &&
-                                            category.voiceChannels.length ===
-                                            0 && (
-                                                <p className="px-2 py-1 text-xs text-[#80848e]">
-                                                    Belum ada channel.
-                                                </p>
-                                            )}
-                                    </nav>
-                                </section>
-                            ))}
-
-                            {uncategorizedChannels.length > 0 && (
-                                <section>
-                                    <p className="px-1 pb-1 text-xs font-semibold uppercase tracking-wide text-[#949ba4] hover:text-[#dbdee1]">
-                                        Uncategorized
-                                    </p>
-
-                                    <nav
-                                        aria-label="Uncategorized channels"
-                                        className="space-y-0.5"
-                                    >
-                                        {uncategorizedTextChannels.map(
-                                            (channel) => (
-                                                <NavLink
-                                                    key={channel.id}
-                                                    to={`${base}/channel/${channel.id}`}
-                                                    className={navClass}
-                                                    onClick={closeDrawer}
-                                                >
-                                                    <HashIcon />
-                                                    <span className="truncate">
-                                                        {channel.name}
-                                                    </span>
-                                                </NavLink>
-                                            ),
-                                        )}
-
-                                        {uncategorizedVoiceChannels.map(
-                                            (channel) => (
-                                                <NavLink
-                                                    key={channel.id}
-                                                    to={`${base}/voice/${channel.id}`}
-                                                    className={navClass}
-                                                    onClick={closeDrawer}
-                                                >
-                                                    <VoiceIcon />
-                                                    <span className="truncate">
-                                                        {channel.name}
-                                                    </span>
-                                                </NavLink>
-                                            ),
-                                        )}
-                                    </nav>
-                                </section>
-                            )}
-
-                            {categories.length === 0 &&
-                                channels.length === 0 && (
-                                    <p className="px-2 text-xs text-[#80848e]">
-                                        Belum ada kategori atau channel.
-                                    </p>
+                                                                <NavLink
+                                                                    to={`${base}/voice/${channel.id}`}
+                                                                    className={`${navClass} pl-6`}
+                                                                    onClick={closeDrawer}
+                                                                >
+                                                                    <VoiceIcon />
+                                                                    <span className="truncate">
+                                                                        {channel.name}
+                                                                    </span>
+                                                                </NavLink>
+                                                            </>
+                                                        )}
+                                                    </SortableItem>
+                                                ))}
+                                            </SortableContext>
+                                        </nav>
+                                    </section>
                                 )}
+                            </DndContext>
+
+                            {categories.length === 0 && channels.length === 0 && (
+                                <p className="px-2 text-xs text-[#80848e]">
+                                    Belum ada kategori atau channel.
+                                </p>
+                            )}
                         </>
                     )}
                 </div>
