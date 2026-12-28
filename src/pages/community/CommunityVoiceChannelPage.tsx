@@ -31,7 +31,7 @@ import { useVoiceSession } from '@/features/voice/voice-session.context';
 const formatTime = (timestamp: number) =>
   new Date(timestamp).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 
-const headerClass = 'flex h-14 shrink-0 items-center gap-2.5 border-b border-[#26262c] px-4';
+const headerClass = 'flex h-12 shrink-0 items-center gap-2.5 border-b border-[#26262c] px-4';
 
 type TrackRef = ReturnType<typeof useTracks>[number];
 
@@ -420,9 +420,9 @@ function VoiceRoomContent({
 export default function CommunityVoiceChannelPage() {
   const { communityId, channelId } = useParams<{ communityId: string; channelId: string }>();
   const { session, connectionState, isJoining, error, join, leave } = useVoiceSession();
-  const channelName =
-    useCommunityChannels(communityId ?? '').data?.channels.find((channel) => channel.id === channelId)
-      ?.name ?? 'Voice channel';
+  const { data: channelData } = useCommunityChannels(communityId ?? '');
+  const channel = channelData?.channels.find((item) => item.id === channelId);
+  const channelName = channel?.name ?? 'Voice channel';
   const [chatOpen, setChatOpen] = useState(false);
 
   const isHere = !!session && session.communityId === communityId && session.channelId === channelId;
@@ -475,7 +475,15 @@ export default function CommunityVoiceChannelPage() {
     <div className="flex h-full flex-col bg-transparent">
       <header className={headerClass}>
         <Volume2 size={20} className="shrink-0 text-[#949ba4]" />
-        <span className="truncate font-bold text-white">{channelName}</span>
+        <h2 className="truncate text-[15px] font-semibold text-white">
+          <span className="truncate font-bold text-white">{channelName}</span>
+        </h2>
+        <span className="mx-1 hidden h-5 w-px bg-[#3f4147] sm:block" />
+
+        <p className="hidden truncate text-sm text-[#949ba4] sm:block">
+          {channel?.description ?? '...'}
+        </p>
+
       </header>
 
       <div className="flex min-h-0 flex-1 overflow-y-auto p-4">

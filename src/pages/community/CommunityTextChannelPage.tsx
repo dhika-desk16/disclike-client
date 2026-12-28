@@ -7,6 +7,7 @@ import { useChannelMessages } from '@/features/message/useChannelMessages';
 
 import type { GroupedMessageReaction, Message, MessageAttachment, MessageReaction } from '@/features/message/message.types';
 import { getApiErrorMessage } from '@/lib/api';
+import { useCommunityChannels } from '@/features/community/useCommunityChannels';
 
 const QUICK_EMOJIS = ['👍', '❤️', '😂', '😮', '😢', '🔥'];
 const AVATAR_COLORS = ['#5865f2', '#3ba55d', '#faa61a', '#ed4245', '#eb459e', '#00a8fc'];
@@ -145,6 +146,8 @@ function MessageAttachmentView({
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
   const isImage = attachment.mimeType?.startsWith('image/') ?? false;
+
+
 
   useEffect(() => {
     if (!isImage) return;
@@ -384,6 +387,12 @@ export default function CommunityChannelPage() {
   const [uploading, setUploading] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const { data: channelData } = useCommunityChannels(communityId ?? '');
+
+  const channel = channelData?.channels.find(
+    (item) => item.id === channelId,
+  );
 
   const MAX_FILE_SIZE = 10 * 1024 * 1024;
   const MAX_ATTACHMENTS = 10;
@@ -800,11 +809,11 @@ export default function CommunityChannelPage() {
           <div className="flex min-w-0 items-center gap-2">
             <HashIcon className="h-5 w-5 shrink-0 text-[#80848e]" />
             <h2 className="truncate text-[15px] font-semibold text-white">
-              channel
+              {channel?.name ?? 'channel'}
             </h2>
             <span className="mx-1 hidden h-5 w-px bg-[#3f4147] sm:block" />
             <p className="hidden truncate text-sm text-[#949ba4] sm:block">
-              Diskusi komunitas
+              {channel?.description ?? '...'}
             </p>
           </div>
 
@@ -826,17 +835,6 @@ export default function CommunityChannelPage() {
           ref={messagesContainerRef}
           className="flex-1 overflow-y-auto pb-4 [scrollbar-color:#1a1b1e_#2b2d31] [scrollbar-width:thin]"
         >
-          <div className="px-4 pb-4 pt-8">
-            <div className="mb-2 flex h-16 w-16 items-center justify-center rounded-full bg-[#41434a] text-white">
-              <HashIcon className="h-9 w-9" />
-            </div>
-            <h1 className="text-3xl font-bold text-white">
-              Selamat datang di #channel
-            </h1>
-            <p className="mt-1 text-sm text-[#b5bac1]">
-              Ini awal dari channel #channel.
-            </p>
-          </div>
 
           {isLoading && (
             <p className="py-6 text-center text-xs text-[#949ba4]">
