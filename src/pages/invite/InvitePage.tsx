@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 
+import authBackground from '@/assets/pictures/bg/background1.jpg';
 import { communityService } from '@/features/community/community.service';
+import type { JoinCommunityInvitationResponse } from '@/features/community/community.types';
 import { getApiErrorMessage } from '@/lib/api';
 
-import type {
-    JoinCommunityInvitationResponse,
-} from '@/features/community/community.types';
+const primaryClass =
+    'flex-1 rounded-xl bg-[#5865f2] px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#4752c4] disabled:cursor-not-allowed disabled:opacity-50';
+const secondaryClass =
+    'flex-1 rounded-xl border border-[#26262c] px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-[#232329]';
 
 export default function InvitePage() {
     const { code } = useParams<{ code: string }>();
@@ -17,8 +20,7 @@ export default function InvitePage() {
 
     const [isJoining, setIsJoining] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [result, setResult] =
-        useState<JoinCommunityInvitationResponse | null>(null);
+    const [result, setResult] = useState<JoinCommunityInvitationResponse | null>(null);
 
     const handleJoin = useCallback(async () => {
         if (!code || isJoining) return;
@@ -27,15 +29,12 @@ export default function InvitePage() {
         setError(null);
 
         try {
-            const response =
-                await communityService.joinCommunityInvitation(code);
+            const response = await communityService.joinCommunityInvitation(code);
 
             setResult(response);
 
             if (response.status === 'joined') {
-                navigate(`/community/${response.communityId}`, {
-                    replace: true,
-                });
+                navigate(`/community/${response.communityId}`, { replace: true });
             }
         } catch (err) {
             const errorMessage = getApiErrorMessage(err);
@@ -60,131 +59,82 @@ export default function InvitePage() {
         } finally {
             setIsJoining(false);
         }
-    }, [code, isJoining, navigate, location.pathname, location.search]);
-    useEffect(() => {
-        const state = location.state as {
-            autoJoinInvitation?: boolean;
-        } | null;
+    }, [code, isJoining, navigate, location.pathname, location.search, location.hash]);
 
-        if (!state?.autoJoinInvitation || autoJoinStarted.current) {
-            return;
-        }
+    useEffect(() => {
+        const state = location.state as { autoJoinInvitation?: boolean } | null;
+
+        if (!state?.autoJoinInvitation || autoJoinStarted.current) return;
 
         autoJoinStarted.current = true;
 
-        navigate(location.pathname, {
-            replace: true,
-            state: null,
-        });
+        navigate(location.pathname, { replace: true, state: null });
 
         void handleJoin();
     }, [location.state, location.pathname, navigate, handleJoin]);
 
+    const isPendingApproval = result?.status === 'pending';
+
     return (
-        <div className="flex min-h-dvh items-center justify-center bg-[#18191c] p-4 text-[#dbdee1]">
-            <div className="w-full max-w-md overflow-hidden rounded-lg bg-[#2b2d31] shadow-xl">
-                <div className="h-2 bg-[#5865f2]" />
+        <div className="relative isolate flex min-h-dvh items-center justify-center bg-[#111114] p-4 text-[#dbdee1]">
+            <img src={authBackground} alt="" className="fixed inset-0 -z-10 size-full object-cover brightness-50" />
 
-                <div className="space-y-5 p-6">
-                    <div className="space-y-2 text-center">
-                        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#5865f2] text-2xl font-bold text-white">
-                            D
-                        </div>
+            <main className="w-full max-w-md rounded-3xl border border-[#26262c] bg-[#18181c] p-6 text-center shadow-2xl sm:p-8">
+                <div className="mx-auto flex size-20 items-center justify-center rounded-3xl bg-[#2b2b31] text-white">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-9" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM2 21a7 7 0 0 1 14 0M19 8v6M16 11h6" />
+                    </svg>
+                </div>
 
-                        <p className="pt-2 text-xs font-bold uppercase tracking-wide text-[#b5bac1]">
-                            Anda diundang
-                        </p>
+                <p className="mt-5 text-sm text-[#949ba4]">Anda diundang</p>
+                <h1 className="mt-1 text-2xl font-bold text-white">
+                    {result
+                        ? isPendingApproval
+                            ? 'Permintaan terkirim'
+                            : 'Berhasil bergabung'
+                        : 'Bergabung ke komunitas'}
+                </h1>
+                <p className="mt-2 text-sm text-[#b5bac1]">
+                    {result ? result.message : 'Seseorang mengajak Anda ke sebuah komunitas di Disclike.'}
+                </p>
+                {isPendingApproval && (
+                    <p className="mt-2 text-sm text-[#f0b232]">Menunggu persetujuan administrator komunitas.</p>
+                )}
 
-                        <h1 className="text-2xl font-bold text-white">
-                            Undangan Komunitas
-                        </h1>
+                <div className="mt-6 rounded-xl border border-[#26262c] bg-[#0a0a0c] px-4 py-3 text-left">
+                    <p className="text-xs text-[#949ba4]">Kode undangan</p>
+                    <p className="mt-1 break-all font-mono text-sm font-semibold text-white">{code}</p>
+                </div>
 
-                        <p className="text-sm text-[#b5bac1]">
-                            Anda diundang untuk bergabung ke sebuah komunitas
-                            di Disclike.
-                        </p>
-                    </div>
+                {error && (
+                    <p role="alert" className="mt-4 text-sm text-[#ff7a7d]">
+                        {error}
+                    </p>
+                )}
 
-                    <div className="space-y-2">
-                        <p className="text-xs font-bold uppercase tracking-wide text-[#b5bac1]">
-                            Invitation Code
-                        </p>
-
-                        <p className="break-all rounded bg-[#101113] px-3 py-2.5 font-mono text-sm text-[#dbdee1]">
-                            {code}
-                        </p>
-                    </div>
-
-                    {error && (
-                        <div
-                            role="alert"
-                            className="rounded-lg border border-[#f23f43]/40 bg-[#f23f43]/10 p-3 text-sm text-[#f23f43]"
-                        >
-                            {error}
-                        </div>
-                    )}
-
-                    {result ? (
-                        <div className="space-y-3 rounded-lg border border-[#3ba55d]/40 bg-[#3ba55d]/10 p-4">
-                            <h2 className="font-semibold text-white">
-                                {result.status === 'pending'
-                                    ? 'Permintaan Bergabung Terkirim'
-                                    : 'Berhasil Bergabung'}
-                            </h2>
-
-                            <p className="text-sm text-[#b5bac1]">
-                                {result.message}
-                            </p>
-
-                            {result.status === 'pending' && (
-                                <p className="text-sm text-[#dbdee1]">
-                                    Permintaan Anda sedang menunggu persetujuan
-                                    administrator komunitas.
-                                </p>
-                            )}
-
-                            {result.status === 'joined' && (
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        navigate(`/community/${result.communityId}`)
-                                    }
-                                    className="w-full rounded bg-[#248046] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#1a6334]"
-                                >
-                                    Buka Komunitas
-                                </button>
-                            )}
-
-                            {result.status === 'pending' && (
-                                <Link
-                                    to="/"
-                                    className="block rounded bg-[#4e5058] px-4 py-2.5 text-center text-sm font-medium text-white transition hover:bg-[#6d6f78]"
-                                >
-                                    Kembali ke Dashboard
-                                </Link>
-                            )}
-                        </div>
-                    ) : (
-                        <div className="flex gap-3">
-                            <Link
-                                to="/"
-                                className="flex-1 rounded bg-[#4e5058] px-4 py-2.5 text-center text-sm font-medium text-white transition hover:bg-[#6d6f78]"
-                            >
+                <div className="mt-6 flex gap-3">
+                    {!result && (
+                        <>
+                            <Link to="/" className={secondaryClass}>
                                 Batal
                             </Link>
-
-                            <button
-                                type="button"
-                                onClick={handleJoin}
-                                disabled={!code || isJoining}
-                                className="flex-1 rounded bg-[#248046] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#1a6334] disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                                {isJoining ? 'Memproses...' : 'Join Community'}
+                            <button type="button" onClick={() => void handleJoin()} disabled={!code || isJoining} className={primaryClass}>
+                                {isJoining ? 'Memproses...' : 'Terima undangan'}
                             </button>
-                        </div>
+                        </>
+                    )}
+                    {result?.status === 'joined' && (
+                        <button type="button" onClick={() => navigate(`/community/${result.communityId}`)} className={primaryClass}>
+                            Buka komunitas
+                        </button>
+                    )}
+                    {isPendingApproval && (
+                        <Link to="/" className={secondaryClass}>
+                            Kembali ke Dashboard
+                        </Link>
                     )}
                 </div>
-            </div>
+            </main>
         </div>
     );
 }
