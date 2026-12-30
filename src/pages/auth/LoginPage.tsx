@@ -12,6 +12,7 @@ interface LoginLocationState {
     search?: string;
     hash?: string;
   };
+  autoJoinInvitation?: boolean;
 }
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL.replace(/\/$/, '');
@@ -41,14 +42,20 @@ export default function LoginPage() {
   const [errorMessage, setErrorMessage] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
+
   const locationState = location.state as LoginLocationState | null;
 
-  const redirectTo = locationState?.from?.pathname
+  const requestedPath = locationState?.from?.pathname
     ? `${locationState.from.pathname}${locationState.from.search ?? ''}${locationState.from.hash ?? ''}`
     : '/';
 
-  // Dibaca dari router location (bukan di level modul), supaya tetap
-  // benar saat navigasi client-side.
+  const redirectTo =
+    requestedPath.startsWith('/') &&
+      !requestedPath.startsWith('//') &&
+      !requestedPath.includes('\\')
+      ? requestedPath
+      : '/';
+
   const oauthStatus = new URLSearchParams(location.search).get('oauth');
 
   const oauthErrorMessage =
@@ -85,7 +92,12 @@ export default function LoginPage() {
 
       setSession(session);
 
-      navigate(redirectTo, { replace: true });
+      navigate(redirectTo, {
+        replace: true,
+        state: locationState?.autoJoinInvitation
+          ? { autoJoinInvitation: true }
+          : null,
+      });
     } catch (error: unknown) {
       setErrorMessage(
         getApiErrorMessage(error, 'Login gagal. Silakan coba kembali.'),
@@ -117,11 +129,11 @@ export default function LoginPage() {
 
       <div className="grid grid-cols-2 gap-3">
         <a href={GOOGLE_OAUTH_URL} className={oauthLinkClass}>
-        <UimGoogle className='size-6'/>
+          <UimGoogle className='size-6' />
           Google
         </a>
         <a href={GITHUB_OAUTH_URL} className={oauthLinkClass}>
-        <MdiGithub className='size-6'/>
+          <MdiGithub className='size-6' />
           GitHub
         </a>
       </div>

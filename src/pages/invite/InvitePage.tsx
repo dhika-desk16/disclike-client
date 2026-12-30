@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 
 import { communityService } from '@/features/community/community.service';
 import { getApiErrorMessage } from '@/lib/api';
@@ -10,14 +10,17 @@ import type {
 
 export default function InvitePage() {
     const { code } = useParams<{ code: string }>();
+    const location = useLocation();
     const navigate = useNavigate();
+
+    const autoJoinStarted = useRef(false);
 
     const [isJoining, setIsJoining] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [result, setResult] =
         useState<JoinCommunityInvitationResponse | null>(null);
 
-    const handleJoin = async () => {
+    const handleJoin = useCallback(async () => {
         if (!code || isJoining) return;
 
         setIsJoining(true);
@@ -30,14 +33,52 @@ export default function InvitePage() {
             setResult(response);
 
             if (response.status === 'joined') {
-                navigate(`/community/${response.communityId}`);
+                navigate(`/community/${response.communityId}`, {
+                    replace: true,
+                });
             }
         } catch (err) {
-            setError(getApiErrorMessage(err));
+            const errorMessage = getApiErrorMessage(err);
+
+            if (errorMessage.includes('Refresh token is required')) {
+                navigate('/login', {
+                    replace: true,
+                    state: {
+                        from: {
+                            pathname: location.pathname,
+                            search: location.search,
+                            hash: location.hash,
+                        },
+                        autoJoinInvitation: true,
+                    },
+                });
+
+                return;
+            }
+
+            setError(errorMessage);
         } finally {
             setIsJoining(false);
         }
-    };
+    }, [code, isJoining, navigate, location.pathname, location.search]);
+    useEffect(() => {
+        const state = location.state as {
+            autoJoinInvitation?: boolean;
+        } | null;
+
+        if (!state?.autoJoinInvitation || autoJoinStarted.current) {
+            return;
+        }
+
+        autoJoinStarted.current = true;
+
+        navigate(location.pathname, {
+            replace: true,
+            state: null,
+        });
+
+        void handleJoin();
+    }, [location.state, location.pathname, navigate, handleJoin]);
 
     return (
         <div className="flex min-h-dvh items-center justify-center bg-[#18191c] p-4 text-[#dbdee1]">
